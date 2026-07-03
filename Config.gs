@@ -60,6 +60,7 @@ const CONFIG = {
     ADDED_BY:               18,  // أضيف بواسطة
     LAST_MODIFIED:          19,  // آخر تعديل
     STATUS:                 20,  // الحالة
+    BANK_NAME:              21,  // اسم البنك
   },
 
   // ── أعمدة سجل التدقيق ───────────────────────────────────
@@ -260,6 +261,7 @@ const CONFIG = {
     'أضيف بواسطة',
     'آخر تعديل',
     'الحالة',
+    'اسم البنك',
   ],
 
   // ── رأس أعمدة سجل التدقيق ──────────────────────────────
@@ -399,28 +401,37 @@ const Config = {
     }
   },
 
+  _cachedThresholds: null,
+
   /**
    * الحصول على حدود التنبيه المخصصة من الإعدادات المحفوظة
    * @returns {Object} - حدود التنبيه بالأيام
    */
   getAlertThresholds() {
+    if (this._cachedThresholds) {
+      return this._cachedThresholds;
+    }
+
     try {
       const result = this.getSettings();
       if (result.success) {
-        return {
+        this._cachedThresholds = {
           critical: result.settings.alertDays7  || CONFIG.ALERT_THRESHOLDS.CRITICAL,
           high:     result.settings.alertDays15 || CONFIG.ALERT_THRESHOLDS.HIGH,
           medium:   result.settings.alertDays30 || CONFIG.ALERT_THRESHOLDS.MEDIUM,
         };
+        return this._cachedThresholds;
       }
     } catch (e) {
       Logger.log('⚠️ استخدام الحدود الافتراضية للتنبيهات');
     }
-    return {
+    
+    this._cachedThresholds = {
       critical: CONFIG.ALERT_THRESHOLDS.CRITICAL,
       high:     CONFIG.ALERT_THRESHOLDS.HIGH,
       medium:   CONFIG.ALERT_THRESHOLDS.MEDIUM,
     };
+    return this._cachedThresholds;
   },
 
 };

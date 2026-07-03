@@ -138,14 +138,14 @@ const Validation = {
     // رقم عُماني محلي (8 أرقام تبدأ بـ 7 أو 9)
     const omanLocal    = /^[79]\d{7}$/;
     // رقم عُماني مع مفتاح الدولة
-    const omanWithCode = /^(\+968|00968)[79]\d{7}$/;
-    // رقم دولي عام (8-15 رقم)
-    const international = /^\+?\d{8,15}$/;
+    const omanWithCode = /^(?:\+968|00968)[79]\d{7}$/;
+    // رقم دولي عام (8-15 رقم) يبدأ اختياريا بـ +
+    const international = /^\+?[1-9]\d{7,14}$/;
 
     if (!omanLocal.test(cleaned) && !omanWithCode.test(cleaned) && !international.test(cleaned)) {
       errors.push({
         field: 'phone',
-        message: 'رقم الهاتف غير صحيح. أمثلة صحيحة: 91234567 أو 00968-91234567',
+        message: 'رقم الهاتف غير صحيح. يجب أن يكون 8-15 رقماً ويبدأ بمفتاح الدولة أو 7/9 محلياً',
         type: 'INVALID_FORMAT',
       });
     }
@@ -502,8 +502,9 @@ const Validation = {
       address:            this._cleanText(data.address),
       specialtyCategory:  this._cleanText(data.specialtyCategory),
       specialtyType:      this._cleanText(data.specialtyType),
-      notes:              this._cleanText(data.notes),
+      notes:              this._cleanText(data.notes).substring(0, 500),
       status:             this._cleanText(data.status) || 'نشط',
+      bankName:           this._cleanText(data.bankName),
       vatRegistered:      this._cleanText(data.vatRegistered) || 'لا',
       addedBy:            this._cleanText(data.addedBy),
 
@@ -527,7 +528,10 @@ const Validation = {
    */
   _cleanText(val) {
     if (val === null || val === undefined) return '';
-    return String(val).trim().replace(/\s+/g, ' ');
+    let text = String(val).trim().replace(/\s+/g, ' ');
+    // XSS Prevention: إزالة علامات HTML ومعالجات الأحداث
+    text = text.replace(/<[^>]*>?/gm, ''); 
+    return text;
   },
 
   /**

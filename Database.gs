@@ -215,34 +215,41 @@ const Database = {
   // عمليات القراءة (Read Operations)
   // ============================================================
 
-  /**
-   * قراءة جميع بيانات الموردين دفعة واحدة
-   * أسرع بكثير من القراءة سطراً سطراً
-   * @returns {Array<Object>} - مصفوفة كائنات الموردين
-   */
   getAllSuppliers() {
     try {
+      const cache = CacheService.getScriptCache();
+      const cached = cache.get('ALL_SUPPLIERS');
+      if (cached) {
+        return JSON.parse(cached);
+      }
+
       const sheet   = this.getSuppliersSheet();
       const lastRow = sheet.getLastRow();
 
-      // لا توجد بيانات
       if (lastRow <= 1) return [];
 
       const dataRows = lastRow - 1;
       const lastCol  = CONFIG.SHEET_HEADERS.length;
 
-      // قراءة جميع البيانات دفعة واحدة (batch read)
       const rawData = sheet.getRange(2, 1, dataRows, lastCol).getValues();
 
-      // تحويل كل صف إلى كائن مورد
-      return rawData
-        .filter(row => row[CONFIG.COLUMNS.SUPPLIER_ID - 1] !== '') // تجاهل الصفوف الفارغة
-        .map((row, index) => this.rowToObject(row, index + 2));     // index+2 لأن الصف 1 رأس
+      const result = rawData
+        .filter(row => row[CONFIG.COLUMNS.SUPPLIER_ID - 1] !== '')
+        .map((row, index) => this.rowToObject(row, index + 2));
+
+      cache.put('ALL_SUPPLIERS', JSON.stringify(result), 900); // 15 mins
+      return result;
 
     } catch (error) {
       Logger.log('❌ Database.getAllSuppliers: ' + error.message);
       throw new Error('فشل قراءة بيانات الموردين: ' + error.message);
     }
+  },
+
+  _invalidateCache() {
+    try {
+      CacheService.getScriptCache().remove('ALL_SUPPLIERS');
+    } catch (e) {}
   },
 
   /**
@@ -307,34 +314,36 @@ const Database = {
     try {
       if (!value || String(value).trim() === '') return false;
 
-      const sheet   = this.getSuppliersSheet();
-      const lastRow = sheet.getLastRow();
-      if (lastRow <= 1) return false;
-
-      const dataRows = lastRow - 1;
-      // قراءة عمودين فقط: رقم المورد + العمود المراد فحصه
-      const idCol   = sheet.getRange(2, CONFIG.COLUMNS.SUPPLIER_ID, dataRows, 1).getValues();
-      const valCol  = sheet.getRange(2, colIndex, dataRows, 1).getValues();
-
+      const allSuppliers = this.getAllSuppliers();
       const normalizedValue = String(value).trim().toLowerCase();
+      const C = CONFIG.COLUMNS;
 
-      for (let i = 0; i < valCol.length; i++) {
-        const existingVal = String(valCol[i][0]).trim().toLowerCase();
-        const existingId  = String(idCol[i][0]).trim();
-
-        // تجاهل المورد الحالي عند التعديل
-        if (excludeId && existingId === String(excludeId).trim()) continue;
-
-        if (existingVal === normalizedValue && existingVal !== '') {
-          return true; // تكرار موجود
+      let fieldName = '';
+      if (colIndex === C.SUPPLIER_NAME) fieldName = 'supplierName';
+      else if (colIndex === C.COMMERCIAL_REG_NO) fieldName = 'commercialRegNo';
+      else if (colIndex === C.TAX_CARD_NO) fieldName = 'taxCardNo';
+      else if (colIndex === C.IBAN) fieldName = 'iban';
+      else if (colIndex === C.PHONE) fieldName = 'phone';
+      else {
+        // Fallback
+        for (const s of allSuppliers) {
+          if (excludeId && String(s.supplierId).trim() === String(excludeId).trim()) continue;
+          // In fallback, we don't have the field mapping, so this is risky. 
+          // But Validation._validateDuplicates only uses the mapped columns.
         }
+        return false;
+      }
+
+      for (const s of allSuppliers) {
+        if (excludeId && String(s.supplierId).trim() === String(excludeId).trim()) continue;
+        if (String(s[fieldName] || '').trim().toLowerCase() === normalizedValue) return true;
       }
 
       return false;
 
     } catch (error) {
       Logger.log('⚠️ Database.isDuplicateValue: ' + error.message);
-      return false; // في حالة الخطأ نسمح بالإضافة
+      return false;
     }
   },
 
@@ -348,35 +357,34 @@ const Database = {
    * @returns {Object} - { rowIndex, supplierId }
    */
   insertSupplier(supplierObj) {
+    const lock = LockService.getScriptLock();
     try {
+      lock.waitLock(5000);
       const sheet = this.getSuppliersSheet();
 
-      // توليد رقم مورد فريد
       const supplierId = this.generateSupplierId();
       supplierObj.supplierId = supplierId;
 
-      // حساب المسلسل
       const lastRow = sheet.getLastRow();
-      const serial  = lastRow; // الصف الحالي - 1 (بدون الرأس)
+      const serial  = lastRow;
       supplierObj.serial = serial;
 
-      // تحويل الكائن إلى صف
       const row      = this.objectToRow(supplierObj);
       const rowIndex = lastRow + 1;
 
-      // إضافة الصف
       sheet.appendRow(row);
 
-      // تنسيق الصف الجديد
-      this._formatDataRow(sheet, rowIndex, row.length);
+      SpreadsheetApp.flush();
+      this._invalidateCache();
 
       Logger.log('✅ تم إدراج مورد جديد: ' + supplierId + ' في الصف ' + rowIndex);
-
       return { rowIndex, supplierId, serial };
 
     } catch (error) {
       Logger.log('❌ Database.insertSupplier: ' + error.message);
       throw new Error('فشل إدراج المورد في قاعدة البيانات: ' + error.message);
+    } finally {
+      lock.releaseLock();
     }
   },
 
@@ -386,22 +394,24 @@ const Database = {
    * @param {Object} supplierObj - الكائن المحدّث
    */
   updateSupplierRow(rowIndex, supplierObj) {
+    const lock = LockService.getScriptLock();
     try {
+      lock.waitLock(5000);
       const sheet  = this.getSuppliersSheet();
       const row    = this.objectToRow(supplierObj);
       const lastCol = row.length;
 
-      // تحديث الصف كله دفعة واحدة (batch write)
       sheet.getRange(rowIndex, 1, 1, lastCol).setValues([row]);
-
-      // إعادة تنسيق الصف بعد التحديث
-      this._formatDataRow(sheet, rowIndex, lastCol);
+      SpreadsheetApp.flush();
+      this._invalidateCache();
 
       Logger.log('✅ تم تحديث الصف ' + rowIndex + ' للمورد: ' + supplierObj.supplierId);
 
     } catch (error) {
       Logger.log('❌ Database.updateSupplierRow: ' + error.message);
       throw new Error('فشل تحديث بيانات المورد: ' + error.message);
+    } finally {
+      lock.releaseLock();
     }
   },
 
@@ -413,18 +423,23 @@ const Database = {
    * @param {*} value - القيمة الجديدة
    */
   updateCell(rowIndex, colIndex, value) {
+    const lock = LockService.getScriptLock();
     try {
+      lock.waitLock(5000);
       const sheet = this.getSuppliersSheet();
       sheet.getRange(rowIndex, colIndex).setValue(value);
-
-      // تحديث تاريخ آخر تعديل تلقائياً
-      sheet.getRange(rowIndex, CONFIG.COLUMNS.LAST_MODIFIED).setValue(new Date());
+      sheet.getRange(rowIndex, CONFIG.COLUMNS.LAST_MODIFIED).setValue(Utilities.formatDate(new Date(), 'Asia/Muscat', 'dd/MM/yyyy'));
+      
+      SpreadsheetApp.flush();
+      this._invalidateCache();
 
       Logger.log('✅ تم تحديث الخلية [' + rowIndex + ',' + colIndex + ']');
 
     } catch (error) {
       Logger.log('❌ Database.updateCell: ' + error.message);
       throw new Error('فشل تحديث الخلية: ' + error.message);
+    } finally {
+      lock.releaseLock();
     }
   },
 
@@ -434,16 +449,22 @@ const Database = {
    * @param {Object} updates - { colIndex: value, ... }
    */
   updateCells(rowIndex, updates) {
+    const lock = LockService.getScriptLock();
     try {
+      lock.waitLock(5000);
       const sheet = this.getSuppliersSheet();
       Object.entries(updates).forEach(([col, val]) => {
         sheet.getRange(rowIndex, Number(col)).setValue(val);
       });
-      // تحديث آخر تعديل
-      sheet.getRange(rowIndex, CONFIG.COLUMNS.LAST_MODIFIED).setValue(new Date());
+      sheet.getRange(rowIndex, CONFIG.COLUMNS.LAST_MODIFIED).setValue(Utilities.formatDate(new Date(), 'Asia/Muscat', 'dd/MM/yyyy'));
+      
+      SpreadsheetApp.flush();
+      this._invalidateCache();
     } catch (error) {
       Logger.log('❌ Database.updateCells: ' + error.message);
       throw new Error('فشل تحديث الخلايا: ' + error.message);
+    } finally {
+      lock.releaseLock();
     }
   },
 
@@ -452,18 +473,24 @@ const Database = {
    * @param {number} rowIndex - رقم الصف المراد حذفه
    */
   deleteSupplierRow(rowIndex) {
+    const lock = LockService.getScriptLock();
     try {
+      lock.waitLock(5000);
       const sheet = this.getSuppliersSheet();
       sheet.deleteRow(rowIndex);
 
-      // إعادة ترقيم المسلسل لجميع الصفوف بعد الحذف
-      this._reSequenceSerials(sheet);
+      this._reSequenceSerials(sheet, rowIndex - 1);
+      
+      SpreadsheetApp.flush();
+      this._invalidateCache();
 
       Logger.log('✅ تم حذف الصف ' + rowIndex);
 
     } catch (error) {
       Logger.log('❌ Database.deleteSupplierRow: ' + error.message);
       throw new Error('فشل حذف المورد من قاعدة البيانات: ' + error.message);
+    } finally {
+      lock.releaseLock();
     }
   },
 
@@ -546,10 +573,10 @@ const Database = {
       serial:                row[C.SERIAL - 1] || '',
       supplierName:          String(row[C.SUPPLIER_NAME - 1] || '').trim(),
       commercialRegNo:       String(row[C.COMMERCIAL_REG_NO - 1] || '').trim(),
-      commercialRegExpiry:   parseDate(row[C.COMMERCIAL_REG_EXPIRY - 1]),
+      commercialRegExpiry:   formatDate(row[C.COMMERCIAL_REG_EXPIRY - 1]),
       commercialRegExpiryFmt:formatDate(row[C.COMMERCIAL_REG_EXPIRY - 1]),
       taxCardNo:             String(row[C.TAX_CARD_NO - 1] || '').trim(),
-      taxCardExpiry:         parseDate(row[C.TAX_CARD_EXPIRY - 1]),
+      taxCardExpiry:         formatDate(row[C.TAX_CARD_EXPIRY - 1]),
       taxCardExpiryFmt:      formatDate(row[C.TAX_CARD_EXPIRY - 1]),
       vatRegistered:         String(row[C.VAT_REGISTERED - 1] || 'لا').trim(),
       bankAccount:           String(row[C.BANK_ACCOUNT - 1] || '').trim(),
@@ -560,12 +587,13 @@ const Database = {
       region:                String(row[C.REGION - 1] || '').trim(),
       address:               String(row[C.ADDRESS - 1] || '').trim(),
       notes:                 String(row[C.NOTES - 1] || '').trim(),
-      addedDate:             parseDate(row[C.ADDED_DATE - 1]),
+      addedDate:             formatDate(row[C.ADDED_DATE - 1]),
       addedDateFmt:          formatDate(row[C.ADDED_DATE - 1]),
       addedBy:               String(row[C.ADDED_BY - 1] || '').trim(),
-      lastModified:          parseDate(row[C.LAST_MODIFIED - 1]),
+      lastModified:          formatDate(row[C.LAST_MODIFIED - 1]),
       lastModifiedFmt:       formatDate(row[C.LAST_MODIFIED - 1]),
       status:                String(row[C.STATUS - 1] || 'نشط').trim(),
+      bankName:              String(row[C.BANK_NAME - 1] || '').trim(),
     };
   },
 
@@ -595,10 +623,11 @@ const Database = {
     row[C.REGION - 1]                 = obj.region                || '';
     row[C.ADDRESS - 1]                = obj.address               || '';
     row[C.NOTES - 1]                  = obj.notes                 || '';
-    row[C.ADDED_DATE - 1]             = obj.addedDate             || new Date();
+    row[C.ADDED_DATE - 1]             = obj.addedDate             || Utilities.formatDate(new Date(), 'Asia/Muscat', 'dd/MM/yyyy');
     row[C.ADDED_BY - 1]               = obj.addedBy               || '';
-    row[C.LAST_MODIFIED - 1]          = obj.lastModified          || new Date();
+    row[C.LAST_MODIFIED - 1]          = obj.lastModified          || Utilities.formatDate(new Date(), 'Asia/Muscat', 'dd/MM/yyyy');
     row[C.STATUS - 1]                 = obj.status                || 'نشط';
+    row[C.BANK_NAME - 1]              = obj.bankName              || '';
 
     return row;
   },
@@ -613,16 +642,14 @@ const Database = {
    * @returns {string} - رقم المورد الفريد
    */
   generateSupplierId() {
-    const sheet    = this.getSuppliersSheet();
-    const lastRow  = sheet.getLastRow();
-    const sequence = String(lastRow).padStart(4, '0'); // عدد الصفوف = المسلسل
-
     const now  = new Date();
+    const ts   = now.getTime().toString().slice(-6); // last 6 digits of timestamp
+    const rnd  = Math.floor(1000 + Math.random() * 9000);
     const yyyy = now.getFullYear();
     const mm   = String(now.getMonth() + 1).padStart(2, '0');
     const dd   = String(now.getDate()).padStart(2, '0');
 
-    return `VMS-${yyyy}${mm}${dd}-${sequence}`;
+    return `VMS-${yyyy}${mm}${dd}-${ts}-${rnd}`;
   },
 
   /**
@@ -633,48 +660,8 @@ const Database = {
    * @private
    */
   _formatDataRow(sheet, rowIndex, numCols) {
-    try {
-      const rowRange = sheet.getRange(rowIndex, 1, 1, numCols);
-
-      // تنسيق عام للصف
-      rowRange
-        .setFontSize(10)
-        .setVerticalAlignment('middle')
-        .setWrap(false);
-
-      // تنسيق خلايا التواريخ
-      const dateColumns = [
-        CONFIG.COLUMNS.COMMERCIAL_REG_EXPIRY,
-        CONFIG.COLUMNS.TAX_CARD_EXPIRY,
-        CONFIG.COLUMNS.ADDED_DATE,
-        CONFIG.COLUMNS.LAST_MODIFIED,
-      ];
-      dateColumns.forEach(col => {
-        sheet.getRange(rowIndex, col)
-          .setNumberFormat('dd/mm/yyyy');
-      });
-
-      // تنسيق خلية رقم المورد
-      sheet.getRange(rowIndex, CONFIG.COLUMNS.SUPPLIER_ID)
-        .setFontWeight('bold')
-        .setFontColor('#1E40AF');
-
-      // تنسيق بالتناوب (Alternating Rows)
-      if (rowIndex % 2 === 0) {
-        rowRange.setBackground('#F8FAFC');
-      } else {
-        rowRange.setBackground('#FFFFFF');
-      }
-
-      // محاذاة رقم المورد والمسلسل في المنتصف
-      sheet.getRange(rowIndex, CONFIG.COLUMNS.SUPPLIER_ID).setHorizontalAlignment('center');
-      sheet.getRange(rowIndex, CONFIG.COLUMNS.SERIAL).setHorizontalAlignment('center');
-      sheet.getRange(rowIndex, CONFIG.COLUMNS.STATUS).setHorizontalAlignment('center');
-
-    } catch (error) {
-      // عدم تنسيق الصف لا يوقف العملية
-      Logger.log('⚠️ _formatDataRow: ' + error.message);
-    }
+    // Disabled individual row formatting to improve performance.
+    // Recommended to use column-level formatting in Google Sheets instead.
   },
 
   /**
@@ -683,19 +670,21 @@ const Database = {
    * @param {Sheet} sheet - ورقة الموردين
    * @private
    */
-  _reSequenceSerials(sheet) {
+  _reSequenceSerials(sheet, startIndex) {
     try {
       const lastRow = sheet.getLastRow();
       if (lastRow <= 1) return;
+      startIndex = Math.max(1, startIndex || 1);
+      if (startIndex > lastRow - 1) return;
 
-      const dataRows = lastRow - 1;
+      const numRowsToUpdate = (lastRow - 1) - startIndex + 1;
       const serials  = [];
 
-      for (let i = 1; i <= dataRows; i++) {
+      for (let i = startIndex; i <= lastRow - 1; i++) {
         serials.push([i]);
       }
 
-      sheet.getRange(2, CONFIG.COLUMNS.SERIAL, dataRows, 1).setValues(serials);
+      sheet.getRange(startIndex + 1, CONFIG.COLUMNS.SERIAL, numRowsToUpdate, 1).setValues(serials);
 
     } catch (error) {
       Logger.log('⚠️ _reSequenceSerials: ' + error.message);

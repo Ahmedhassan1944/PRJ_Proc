@@ -803,6 +803,12 @@
      * @param {Object} options - { mode, supplierId, config }
      */
     init(options) {
+      if (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.currentUser.role === 'Viewer') {
+        APP.showToast('غير مصرح', 'ليس لديك صلاحية لإضافة أو تعديل الموردين', 'error');
+        APP.navigateTo('suppliers');
+        return;
+      }
+
       this._mode = options.mode || 'add';
       this._supplierId = options.supplierId || null;
       this._config = options.config || {};

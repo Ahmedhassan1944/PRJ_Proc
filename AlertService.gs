@@ -93,10 +93,10 @@ const AlertService = {
       if (supplier.commercialRegDaysLeft !== null &&
           supplier.commercialRegDaysLeft <= thresholds.medium) {
 
-        const cfg = this._getUrgencyConfig(supplier.commercialRegDaysLeft, thresholds);
+          const cfg = this._getUrgencyConfig(supplier.commercialRegDaysLeft, thresholds);
 
         alerts.push({
-          id:             this._generateAlertId(supplier.supplierId, 'CR'),
+          id:             this._generateAlertId(supplier.supplierId, 'CR', supplier.commercialRegExpiryFmt),
           supplierId:     supplier.supplierId,
           supplierName:   supplier.supplierName,
           region:         supplier.region,
@@ -123,10 +123,10 @@ const AlertService = {
           supplier.taxCardDaysLeft !== null &&
           supplier.taxCardDaysLeft <= thresholds.medium) {
 
-        const cfg = this._getUrgencyConfig(supplier.taxCardDaysLeft, thresholds);
+          const cfg = this._getUrgencyConfig(supplier.taxCardDaysLeft, thresholds);
 
         alerts.push({
-          id:             this._generateAlertId(supplier.supplierId, 'TC'),
+          id:             this._generateAlertId(supplier.supplierId, 'TC', supplier.taxCardExpiryFmt),
           supplierId:     supplier.supplierId,
           supplierName:   supplier.supplierName,
           region:         supplier.region,
@@ -334,7 +334,7 @@ const AlertService = {
           const cfg = this._getUrgencyConfig(supplier.commercialRegDaysLeft, thresholds);
 
           events.push({
-            id:            this._generateAlertId(supplier.supplierId, 'CR'),
+            id:            this._generateAlertId(supplier.supplierId, 'CR', supplier.commercialRegExpiryFmt),
             supplierId:    supplier.supplierId,
             supplierName:  supplier.supplierName,
             region:        supplier.region,
@@ -366,7 +366,7 @@ const AlertService = {
           const cfg = this._getUrgencyConfig(supplier.taxCardDaysLeft, thresholds);
 
           events.push({
-            id:            this._generateAlertId(supplier.supplierId, 'TC'),
+            id:            this._generateAlertId(supplier.supplierId, 'TC', supplier.taxCardExpiryFmt),
             supplierId:    supplier.supplierId,
             supplierName:  supplier.supplierName,
             region:        supplier.region,
@@ -517,17 +517,17 @@ const AlertService = {
 
   /**
    * توليد معرّف فريد لكل تنبيه
-   * الصيغة: ALERT-{supplierId}-{docType}-{YYYYMMDD}
-   * بهذا الشكل، تنتهي صلاحية الإخفاء تلقائياً مع تغيّر التاريخ
+   * الصيغة: ALERT-{supplierId}-{docType}-{DDMMYYYY}
+   * بهذا الشكل، تنتهي صلاحية الإخفاء تلقائياً عند تجديد الوثيقة (تغيّر التاريخ)
    * @param {string} supplierId - رقم المورد
    * @param {string} docType - نوع الوثيقة ('CR' | 'TC')
+   * @param {string} expiryDateStr - تاريخ الانتهاء المنسق
    * @returns {string}
    * @private
    */
-  _generateAlertId(supplierId, docType) {
-    const now  = new Date();
-    const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-    return `ALERT-${supplierId}-${docType}-${date}`;
+  _generateAlertId(supplierId, docType, expiryDateStr) {
+    const cleanedDate = String(expiryDateStr || '').replace(/\D/g, ''); // 31/12/2026 -> 31122026
+    return `ALERT-${supplierId}-${docType}-${cleanedDate}`;
   },
 
   /**

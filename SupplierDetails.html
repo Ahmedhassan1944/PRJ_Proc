@@ -229,11 +229,11 @@
 
   <!-- أزرار الإجراءات الثانوية -->
   <div class="hero-actions">
-    <button class="btn btn-ghost btn-sm"
+    <button class="btn btn-ghost btn-sm" id="detail-renew-cr-btn"
       onclick="APP.openRenewModal(SUPPLIER_DETAILS._id,'commercialReg',SUPPLIER_DETAILS._data?.supplierName)">
       <span class="material-icons-round">autorenew</span> تجديد السجل التجاري
     </button>
-    <button class="btn btn-ghost btn-sm"
+    <button class="btn btn-ghost btn-sm" id="detail-renew-tax-btn"
       onclick="APP.openRenewModal(SUPPLIER_DETAILS._id,'taxCard',SUPPLIER_DETAILS._data?.supplierName)">
       <span class="material-icons-round">autorenew</span> تجديد البطاقة الضريبية
     </button>
@@ -392,6 +392,14 @@ const SUPPLIER_DETAILS = {
       docBadge.textContent   = expiredCount;
     }
 
+    // إخفاء الإجراءات للمشاهد
+    if (APP_CONFIG.currentUser.role === 'Viewer') {
+      ['detail-edit-btn', 'detail-status-btn', 'detail-delete-btn', 'detail-renew-cr-btn', 'detail-renew-tax-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
     this._renderOverview(s);
     this._renderDocuments(s);
     this._renderFinancial(s);
@@ -475,7 +483,7 @@ const SUPPLIER_DETAILS = {
               </div>
             </div>
             <div class="doc-card-footer">
-              <button class="btn btn-ghost btn-sm w-100"
+              <button class="btn btn-ghost btn-sm w-100" style="${APP_CONFIG.currentUser.role === 'Viewer' ? 'display:none;' : ''}"
                 onclick="APP.openRenewModal('${s.supplierId}','${doc.key}','${s.supplierName}')">
                 <span class="material-icons-round">add</span> إضافة الوثيقة
               </button>
@@ -535,7 +543,7 @@ const SUPPLIER_DETAILS = {
             <div style="font-size:10px;color:var(--text-muted)">تاريخ الانتهاء</div>
           </div>
           <div class="doc-card-footer">
-            <button class="btn btn-outline-primary btn-sm flex-1"
+            <button class="btn btn-outline-primary btn-sm flex-1" style="${APP_CONFIG.currentUser.role === 'Viewer' ? 'display:none;' : ''}"
               onclick="APP.openRenewModal('${s.supplierId}','${doc.key}','${(s.supplierName||'').replace(/'/g,"\\'")}')">
               <span class="material-icons-round">autorenew</span> تجديد
             </button>

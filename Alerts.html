@@ -184,7 +184,7 @@
     مركز التنبيهات
   </h2>
   <div style="display:flex;gap:8px">
-    <button class="btn btn-ghost btn-sm" onclick="ALERTS.sendEmailReport()">
+    <button class="btn btn-ghost btn-sm" style="display: none;" id="alerts-header-email-btn" onclick="ALERTS.sendEmailReport()">
       <span class="material-icons-round">email</span> إرسال تقرير بريدي
     </button>
     <button class="btn btn-ghost btn-sm" onclick="ALERTS.load(true)">
@@ -424,7 +424,7 @@
           </div>
         </div>
 
-        <button class="btn btn-primary w-100" onclick="ALERTS.sendEmailReport()">
+        <button class="btn btn-primary w-100" id="alerts-send-email-btn" onclick="ALERTS.sendEmailReport()">
           <span class="material-icons-round">send</span>
           إرسال التقرير الآن
         </button>
@@ -476,6 +476,17 @@ const ALERTS = {
       })
       .withFailureHandler(() => APP.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error'))
       .handleRequest({ action: 'getAlerts' });
+
+    // إخفاء إرسال التقرير للمشاهد
+    if (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.currentUser.role === 'Viewer') {
+      const btn1 = document.getElementById('alerts-header-email-btn');
+      const card = document.getElementById('alerts-send-email-btn')?.closest('.card');
+      if (btn1) btn1.style.display = 'none';
+      if (card) card.style.display = 'none';
+    } else {
+      const btn1 = document.getElementById('alerts-header-email-btn');
+      if (btn1) btn1.style.display = 'inline-flex';
+    }
   },
 
   // ── إحصاءات سريعة ────────────────────────────────────
@@ -640,11 +651,11 @@ const ALERTS = {
               ينتهي: ${a.expiryFmt || '—'}
             </div>
             <div class="alert-card-actions">
-              <button class="btn btn-sm btn-outline-primary"
+              <button class="btn btn-sm btn-outline-primary" style="${APP_CONFIG.currentUser.role === 'Viewer' ? 'display:none;' : ''}"
                 onclick="event.stopPropagation();APP.openRenewModal('${a.supplierId}','${a.docType}','${(a.supplierName||'').replace(/'/g,"\\'")}')">
                 <span class="material-icons-round">autorenew</span> تجديد
               </button>
-              <button class="btn btn-ghost btn-sm"
+              <button class="btn btn-ghost btn-sm" style="${APP_CONFIG.currentUser.role === 'Viewer' ? 'display:none;' : ''}"
                 onclick="event.stopPropagation();APP.navigateTo('supplier-form',{mode:'edit',supplierId:'${a.supplierId}'})">
                 <span class="material-icons-round">edit</span>
               </button>

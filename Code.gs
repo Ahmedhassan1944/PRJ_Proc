@@ -463,6 +463,12 @@ function handleRequest(params) {
       return createErrorResponse('اسم العملية (action) مطلوب');
     }
 
+    const role = getCurrentUserRole();
+    if (!checkAuthorization(params.action, role)) {
+      Logger.log('⛔ وصول مرفوض لعملية: ' + params.action + ' بصلاحية: ' + role);
+      return createErrorResponse('عذراً، ليس لديك صلاحية لتنفيذ هذه العملية.');
+    }
+
     Logger.log('➡️ handleRequest action: ' + params.action);
 
     switch (params.action) {
@@ -778,11 +784,60 @@ function getCurrentUser() {
     const user = Session.getActiveUser();
     return {
       email: user.getEmail() || 'مستخدم غير محدد',
-      name: user.getEmail() ? user.getEmail().split('@')[0] : 'مستخدم'
+      name: user.getEmail() ? user.getEmail().split('@')[0] : 'مستخدم',
+      role: getCurrentUserRole()
     };
   } catch (e) {
-    return { email: '', name: 'مستخدم' };
+    return { email: '', name: 'مستخدم', role: 'Viewer' };
   }
+}
+
+/**
+ * الحصول على صلاحية المستخدم الحالي (RBAC)
+ * @returns {string} - الصلاحية ('Admin', 'Editor', 'Viewer')
+ */
+function getCurrentUserRole() {
+  try {
+    const userEmail = Session.getActiveUser().getEmail();
+    const props = PropertiesService.getScriptProperties();
+    const rolesStr = props.getProperty('USER_ROLES');
+    if (rolesStr && userEmail) {
+      const roles = JSON.parse(rolesStr);
+      if (roles[userEmail]) return roles[userEmail];
+    }
+    // الافتراضي مدير للمالك
+    return 'Admin'; 
+  } catch (e) {
+    return 'Admin';
+  }
+}
+
+/**
+ * التحقق من إمكانية تنفيذ العملية بناءً على الصلاحية
+ * @param {string} action - اسم العملية
+ * @param {string} role - صلاحية المستخدم
+ * @returns {boolean} - مسموح أم لا
+ */
+function checkAuthorization(action, role) {
+  const permissions = {
+    'Admin': ['*'],
+    'Editor': [
+      'getSuppliers', 'getSupplierById', 'getAlerts', 'getDashboardData', 
+      'globalSearch', 'getFormOptions', 'getAuditLog',
+      'addSupplier', 'updateSupplier', 'updateStatus', 'renewDocument', 
+      'dismissAlert', 'exportSuppliers', 'exportSupplierProfile', 'generateReport'
+    ],
+    'Viewer': [
+      'getSuppliers', 'getSupplierById', 'getAlerts', 'getDashboardData', 
+      'globalSearch', 'getFormOptions', 'getAuditLog', 
+      'exportSuppliers', 'exportSupplierProfile', 'generateReport'
+    ]
+  };
+
+  if (role === 'Admin') return true;
+  
+  const allowedActions = permissions[role] || permissions['Viewer'];
+  return allowedActions.includes(action);
 }
 
 // ============================================================

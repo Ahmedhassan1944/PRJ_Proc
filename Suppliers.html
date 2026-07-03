@@ -97,11 +97,17 @@
     الموردون
     <span class="badge badge-blue" id="suppliers-total-badge">—</span>
   </h2>
-  <button class="btn btn-primary" onclick="APP.navigateTo('supplier-form',{mode:'add'})">
+  <button class="btn btn-primary" id="add-supplier-btn" onclick="APP.navigateTo('supplier-form',{mode:'add'})">
     <span class="material-icons-round">add</span>
     إضافة مورد جديد
   </button>
 </div>
+
+<script>
+  if (APP_CONFIG.currentUser.role === 'Viewer') {
+    document.getElementById('add-supplier-btn').style.display = 'none';
+  }
+</script>
 
 <!-- ══════════════════════════════════════════ -->
 <!-- شريط الأدوات                             -->
@@ -267,7 +273,7 @@
     <button class="btn btn-ghost btn-sm" onclick="SUPPLIERS.bulkExport()">
       <span class="material-icons-round">download</span> تصدير المحدد
     </button>
-    <button class="btn btn-danger btn-sm" onclick="SUPPLIERS.bulkDelete()">
+    <button class="btn btn-danger btn-sm" id="bulk-delete-btn" onclick="SUPPLIERS.bulkDelete()">
       <span class="material-icons-round">delete</span> حذف المحدد
     </button>
   </div>
@@ -275,6 +281,11 @@
     <span class="material-icons-round">close</span>
   </button>
 </div>
+<script>
+  if (APP_CONFIG.currentUser.role === 'Viewer') {
+    document.getElementById('bulk-delete-btn').style.display = 'none';
+  }
+</script>
 
 <!-- ══════════════════════════════════════════ -->
 <!-- الجدول الرئيسي                           -->
@@ -299,6 +310,9 @@
           <th onclick="SUPPLIERS.sortBy('region')" data-col="region">
             المنطقة <span class="material-icons-round sort-icon">unfold_more</span>
           </th>
+          <th onclick="SUPPLIERS.sortBy('bankName')" data-col="bankName">
+            اسم البنك <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
           <th>الهاتف</th>
           <th onclick="SUPPLIERS.sortBy('commercialRegDaysLeft')" data-col="commercialRegDaysLeft">
             السجل التجاري <span class="material-icons-round sort-icon">unfold_more</span>
@@ -314,9 +328,9 @@
       </thead>
       <tbody id="suppliers-tbody">
         <!-- Skeleton Loading -->
-        <tr class="table-skeleton-row"><td colspan="10"><div class="skeleton" style="height:44px;border-radius:8px"></div></td></tr>
-        <tr class="table-skeleton-row"><td colspan="10"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.7"></div></td></tr>
-        <tr class="table-skeleton-row"><td colspan="10"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.4"></div></td></tr>
+        <tr class="table-skeleton-row"><td colspan="11"><div class="skeleton" style="height:44px;border-radius:8px"></div></td></tr>
+        <tr class="table-skeleton-row"><td colspan="11"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.7"></div></td></tr>
+        <tr class="table-skeleton-row"><td colspan="11"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.4"></div></td></tr>
       </tbody>
     </table>
   </div>
@@ -384,7 +398,7 @@ const SUPPLIERS = {
     if (!tbody) return;
 
     if (!suppliers || suppliers.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10">
+      tbody.innerHTML = `<tr><td colspan="11">
         <div class="empty-state">
           <span class="material-icons-round">search_off</span>
           <p>لا توجد نتائج مطابقة للبحث أو الفلاتر المحددة</p>
@@ -395,6 +409,8 @@ const SUPPLIERS = {
       this._renderPagination(pagination);
       return;
     }
+
+    const isViewer = APP_CONFIG.currentUser.role === 'Viewer';
 
     tbody.innerHTML = suppliers.map(s => {
       const isSelected = this._selected.has(s.supplierId);
@@ -438,6 +454,7 @@ const SUPPLIERS = {
             <div style="font-size:10px;color:var(--text-muted)">${s.specialtyType || ''}</div>
           </td>
           <td><span style="font-size:12px">${s.region || '—'}</span></td>
+          <td><span style="font-size:12px">${s.bankName || '—'}</span></td>
           <td style="font-size:12px;direction:ltr;text-align:right">${s.phone || '—'}</td>
           <td>
             <div class="doc-status-cell">
@@ -467,15 +484,17 @@ const SUPPLIERS = {
               <button class="btn-icon" onclick="APP.navigateTo('supplier-details',{supplierId:'${s.supplierId}'})" title="عرض التفاصيل">
                 <span class="material-icons-round" style="color:var(--primary-light)">visibility</span>
               </button>
+              ${isViewer ? '' : `
               <button class="btn-icon" onclick="APP.navigateTo('supplier-form',{mode:'edit',supplierId:'${s.supplierId}'})" title="تعديل">
                 <span class="material-icons-round" style="color:var(--warning)">edit</span>
               </button>
-              <button class="btn-icon" onclick="APP.openRenewModal('${s.supplierId}','commercialReg','${s.supplierName.replace(/'/g,"\\'")}',)" title="تجديد وثيقة">
+              <button class="btn-icon" onclick="APP.openRenewModal('${s.supplierId}','commercialReg','${s.supplierName.replace(/'/g,"\\'")}')" title="تجديد وثيقة">
                 <span class="material-icons-round" style="color:var(--success)">autorenew</span>
               </button>
-              <button class="btn-icon" onclick="APP.openDeleteModal('${s.supplierId}','${s.supplierName.replace(/'/g,"\\'")}',)" title="حذف">
+              <button class="btn-icon" onclick="APP.openDeleteModal('${s.supplierId}','${s.supplierName.replace(/'/g,"\\'")}')" title="حذف">
                 <span class="material-icons-round" style="color:var(--danger)">delete</span>
               </button>
+              `}
             </div>
           </td>
         </tr>`;
