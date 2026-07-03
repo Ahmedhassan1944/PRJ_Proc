@@ -1,0 +1,94 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط تذييل الصفحة (Footer)
+   ═══════════════════════════════════════════ */
+.app-footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-card);
+  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.footer-brand .material-icons-round {
+  font-size: 16px !important;
+  color: var(--primary-light);
+}
+
+.footer-copyright {
+  text-align: center;
+  flex: 1;
+}
+
+.footer-copyright strong {
+  color: var(--text-primary);
+}
+
+.footer-version {
+  font-weight: 600;
+  background: rgba(255,255,255,0.05);
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-version .status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--success);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+}
+
+@media (max-width: 640px) {
+  .app-footer-content {
+    flex-direction: column;
+    text-align: center;
+    padding: 16px;
+  }
+  .footer-copyright {
+    order: 3;
+    margin-top: 8px;
+  }
+}
+</style>
+
+<div class="app-footer-content">
+  
+  <div class="footer-brand">
+    <span class="material-icons-round">inventory_2</span>
+    <span class="brand-name"><?= appName ?></span>
+  </div>
+
+  <div class="footer-copyright">
+    &copy; <span id="footer-year"></span> <strong><?= companyName ?></strong>. جميع الحقوق محفوظة.
+  </div>
+
+  <div class="footer-version" title="حالة النظام: متصل">
+    <div class="status-dot"></div>
+    الإصدار <?= appVersion ?>
+  </div>
+
+</div>
+
+<script>
+  // تحديث السنة تلقائياً
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+</script>

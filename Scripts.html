@@ -1,0 +1,384 @@
+<script>
+/* ══════════════════════════════════════════════
+   كائن التطبيق الرئيسي (APP)
+   ══════════════════════════════════════════════ */
+const APP = {
+  
+  _config: null,
+  _activePage: null,
+  _toastTimer: null,
+  _deleteTarget: null,
+  _renewTarget: null,
+
+  /**
+   * تهيئة النظام عند التحميل
+   */
+  init(config) {
+    this._config = config;
+    
+    // إخفاء شاشة البداية بعد اكتمال التهيئة
+    setTimeout(() => {
+      document.getElementById('splash-screen').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('splash-screen').style.display = 'none';
+        document.getElementById('app-wrapper').style.display = 'flex';
+        
+        // توجيه إلى الصفحة الافتراضية
+        this.navigateTo(config.currentPage || 'dashboard');
+      }, 500);
+    }, 800);
+
+    // ربط أحداث النوافذ المنبثقة للخروج عند النقر بالخارج
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) this.closeModal(modal.id);
+      });
+    });
+  },
+
+  // ── التوجيه (Routing - SPA) ─────────────────────────
+  
+  navigateTo(pageId, params = {}) {
+    this.showPageProgress();
+
+    // إخفاء جميع الصفحات
+    document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active-page'));
+    
+    // تحديث القائمة الجانبية
+    document.querySelectorAll('.sidebar-menu-item').forEach(m => m.classList.remove('active'));
+    document.querySelector(`[data-nav="${pageId}"]`)?.classList.add('active');
+    
+    // إظهار الصفحة المطلوبة
+    const page = document.getElementById(`page-${pageId}`);
+    if (page) {
+      page.classList.add('active-page');
+      this._activePage = pageId;
+      
+      // التمرير لأعلى الصفحة
+      document.querySelector('.main-container').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // إغلاق القائمة الجانبية في الشاشات الصغيرة
+    if (window.innerWidth <= 1024) {
+      this.closeSidebar();
+    }
+
+    // استدعاء دالة التهيئة الخاصة بكل صفحة إذا كانت موجودة
+    setTimeout(() => {
+      this._initPageController(pageId, params);
+      this.hidePageProgress();
+    }, 200);
+  },
+
+  _initPageController(pageId, params) {
+    switch (pageId) {
+      case 'dashboard':
+        if(typeof DASHBOARD !== 'undefined') DASHBOARD.load();
+        break;
+      case 'suppliers':
+        if(typeof SUPPLIERS !== 'undefined') {
+          SUPPLIERS.initFilterOptions(this._config);
+          SUPPLIERS.load(true);
+        }
+        break;
+      case 'supplier-form':
+        if(typeof SUPPLIER_FORM !== 'undefined') SUPPLIER_FORM.init({...params, config: this._config});
+        break;
+      case 'supplier-details':
+        if(typeof SUPPLIER_DETAILS !== 'undefined' && params.supplierId) {
+          SUPPLIER_DETAILS.load(params.supplierId);
+          if (params.tab) SUPPLIER_DETAILS.switchTab(params.tab);
+        }
+        break;
+      case 'alerts':
+        if(typeof ALERTS !== 'undefined') ALERTS.load(false);
+        break;
+      case 'reports':
+        if(typeof REPORTS !== 'undefined') REPORTS.init(this._config);
+        break;
+      case 'settings':
+        if(typeof SETTINGS !== 'undefined') SETTINGS.init(this._config);
+        break;
+    }
+  },
+
+  // ── القائمة الجانبية في الشاشات الصغيرة ─────────────
+  
+  toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('active');
+    document.getElementById('sidebar-overlay').classList.toggle('active');
+  },
+
+  closeSidebar() {
+    document.getElementById('sidebar').classList.remove('active');
+    document.getElementById('sidebar-overlay').classList.remove('active');
+  },
+
+  // ── النوافذ المنبثقة (Modals) ──────────────────────
+  
+  openModal(id) {
+    const m = document.getElementById(id);
+    if(m) {
+      m.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  },
+
+  closeModal(id) {
+    const m = document.getElementById(id);
+    if(m) {
+      m.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  },
+
+  // ── الإشعارات (Toasts) ─────────────────────────────
+  
+  showToast(title, message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    const icons = {
+      success: 'check_circle',
+      error:   'error',
+      warning: 'warning',
+      info:    'info'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type}`;
+    toast.innerHTML = `
+      <span class="material-icons-round toast-icon">${icons[type]}</span>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        <div class="toast-message">${message}</div>
+      </div>
+      <span class="material-icons-round toast-close" onclick="this.parentElement.remove()">close</span>
+      <div class="toast-progress"></div>
+    `;
+
+    container.appendChild(toast);
+
+    // تفعيل الأنيميشن
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    // إزالة الإشعار بعد 5 ثوانٍ
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 5000);
+  },
+
+  // ── مؤشرات التحميل ─────────────────────────────────
+  
+  showGlobalLoader(text = 'جارٍ التحميل...') {
+    const l = document.getElementById('global-loader');
+    const t = document.getElementById('global-loader-text');
+    if(l) l.classList.add('active');
+    if(t) t.textContent = text;
+  },
+
+  hideGlobalLoader() {
+    const l = document.getElementById('global-loader');
+    if(l) l.classList.remove('active');
+  },
+
+  showPageProgress() {
+    const p = document.getElementById('page-progress');
+    const b = document.getElementById('page-progress-bar');
+    if(p && b) {
+      p.classList.add('active');
+      b.style.width = '30%';
+      setTimeout(() => { if(b.style.width === '30%') b.style.width = '70%'; }, 400);
+    }
+  },
+
+  hidePageProgress() {
+    const p = document.getElementById('page-progress');
+    const b = document.getElementById('page-progress-bar');
+    if(p && b) {
+      b.style.width = '100%';
+      setTimeout(() => {
+        p.classList.remove('active');
+        setTimeout(() => b.style.width = '0%', 300);
+      }, 300);
+    }
+  },
+  
+  showTableLoading(tbodyId, colsCount = 10) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    tbody.innerHTML = `
+      <tr class="table-skeleton-row"><td colspan="${colsCount}"><div class="skeleton" style="height:44px;border-radius:8px"></div></td></tr>
+      <tr class="table-skeleton-row"><td colspan="${colsCount}"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.7"></div></td></tr>
+      <tr class="table-skeleton-row"><td colspan="${colsCount}"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.4"></div></td></tr>
+    `;
+  },
+
+  // ── منطق النوافذ المشتركة (تجديد، حذف، حالة) ────────
+  
+  // 1. الحذف
+  openDeleteModal(supplierId, supplierName) {
+    this._deleteTarget = supplierId;
+    document.getElementById('delete-modal-message').innerHTML = `هل أنت متأكد من حذف المورد: <strong>${supplierName}</strong>؟`;
+    this.openModal('delete-modal');
+  },
+
+  confirmDelete() {
+    if(!this._deleteTarget) return;
+    
+    const btn = document.getElementById('delete-modal-confirm');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons-round" style="animation:spin 1s linear infinite">sync</span> جارٍ الحذف...';
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">delete</span> حذف نهائياً';
+        this.closeModal('delete-modal');
+        
+        if (r && r.success) {
+          this.showToast('تم الحذف', 'تم حذف المورد بنجاح', 'success');
+          // تحديث الصفحة الحالية
+          if(this._activePage === 'suppliers' && typeof SUPPLIERS !== 'undefined') SUPPLIERS.load(false);
+          if(this._activePage === 'supplier-details') this.navigateTo('suppliers');
+        } else {
+          this.showToast('خطأ', r?.message || 'فشل عملية الحذف', 'error');
+        }
+      })
+      .withFailureHandler(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">delete</span> حذف نهائياً';
+        this.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error');
+      })
+      .handleRequest({ action: 'deleteSupplier', supplierId: this._deleteTarget });
+  },
+
+  // 2. تجديد وثيقة
+  openRenewModal(supplierId, docType, supplierName) {
+    this._renewTarget = { id: supplierId, type: docType };
+    document.getElementById('renew-modal-supplier').innerHTML = `المورد: <strong>${supplierName}</strong>`;
+    
+    const docLabel = docType === 'commercialReg' ? 'السجل التجاري' : 'البطاقة الضريبية';
+    const docIcon  = docType === 'commercialReg' ? 'business' : 'receipt_long';
+    
+    document.getElementById('renew-modal-doctype').innerHTML = `<span class="material-icons-round" style="vertical-align:middle;font-size:16px!important;margin-left:4px"></span>${docLabel}`;
+    document.getElementById('renew-expiry-date').value = '';
+    
+    this.openModal('renew-modal');
+  },
+
+  confirmRenew() {
+    if(!this._renewTarget) return;
+    const dateInput = document.getElementById('renew-expiry-date');
+    const newDate = dateInput.value;
+    
+    if(!newDate) {
+      dateInput.classList.add('is-invalid');
+      return;
+    }
+    dateInput.classList.remove('is-invalid');
+
+    const btn = document.getElementById('renew-modal-confirm');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons-round" style="animation:spin 1s linear infinite">sync</span> جارٍ التجديد...';
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">autorenew</span> تجديد الوثيقة';
+        this.closeModal('renew-modal');
+        
+        if (r && r.success) {
+          this.showToast('تم التجديد', 'تم تحديث تاريخ انتهاء الوثيقة بنجاح', 'success');
+          // تحديث الواجهة
+          if(this._activePage === 'suppliers' && typeof SUPPLIERS !== 'undefined') SUPPLIERS.load(false);
+          if(this._activePage === 'supplier-details' && typeof SUPPLIER_DETAILS !== 'undefined') SUPPLIER_DETAILS.load(this._renewTarget.id);
+          if(this._activePage === 'alerts' && typeof ALERTS !== 'undefined') ALERTS.load(true);
+        } else {
+          this.showToast('خطأ', r?.message || 'فشل عملية التجديد', 'error');
+        }
+      })
+      .withFailureHandler(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">autorenew</span> تجديد الوثيقة';
+        this.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error');
+      })
+      .handleRequest({ 
+        action: 'renewDocument', 
+        supplierId: this._renewTarget.id,
+        docType: this._renewTarget.type,
+        newExpiryDate: newDate
+      });
+  },
+
+  // 3. تغيير حالة المورد (من صفحة التفاصيل)
+  openStatusModal(supplierId, supplierName) {
+    document.getElementById('status-modal-supplier').innerHTML = `تحديث حالة المورد: <strong>${supplierName}</strong>`;
+    
+    const grid = document.getElementById('status-options-grid');
+    grid.innerHTML = ['نشط', 'موقوف', 'تحت المراجعة', 'مستندات منتهية'].map(status => {
+      const colors = {
+        'نشط': 'var(--success)', 'موقوف': 'var(--danger)',
+        'تحت المراجعة': 'var(--warning)', 'مستندات منتهية': 'var(--critical)'
+      };
+      const icons = {
+        'نشط': 'check_circle', 'موقوف': 'block',
+        'تحت المراجعة': 'pending_actions', 'مستندات منتهية': 'warning'
+      };
+      
+      return `
+        <div class="status-option-card" onclick="APP.updateSupplierStatus('${supplierId}', '${status}')"
+             style="border:1px solid ${colors[status]}44; cursor:pointer; padding:12px; border-radius:8px; display:flex; align-items:center; gap:10px; margin-bottom:8px; transition:background 0.2s"
+             onmouseover="this.style.background='${colors[status]}11'" onmouseout="this.style.background='transparent'">
+          <span class="material-icons-round" style="color:${colors[status]}">${icons[status]}</span>
+          <span style="font-weight:700; color:var(--text-primary)">${status}</span>
+        </div>
+      `;
+    }).join('');
+    
+    this.openModal('status-modal');
+  },
+
+  updateSupplierStatus(supplierId, newStatus) {
+    this.closeModal('status-modal');
+    this.showGlobalLoader('جارٍ تحديث الحالة...');
+    
+    google.script.run
+      .withSuccessHandler((r) => {
+        this.hideGlobalLoader();
+        if (r && r.success) {
+          this.showToast('تم التحديث', `تم تغيير الحالة إلى ${newStatus}`, 'success');
+          if(typeof SUPPLIER_DETAILS !== 'undefined') SUPPLIER_DETAILS.load(supplierId);
+        } else {
+          this.showToast('خطأ', r?.message || 'فشل تحديث الحالة', 'error');
+        }
+      })
+      .withFailureHandler(() => {
+        this.hideGlobalLoader();
+        this.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error');
+      })
+      .handleRequest({ action: 'updateStatus', supplierId, newStatus });
+  }
+
+};
+
+/* تمديد ميزة Google Script Runner للتعامل مع الطلبات بشكل موحد إذا لم تتوفر البيئة (للتطوير المحلي) */
+if (typeof google === 'undefined') {
+  console.warn("بيئة Google Apps Script غير متوفرة. يتم استخدام وضع التطوير.");
+  window.google = {
+    script: {
+      run: {
+        withSuccessHandler: function(cb) { this.successCb = cb; return this; },
+        withFailureHandler: function(cb) { this.failureCb = cb; return this; },
+        handleRequest: function(params) {
+          console.log("Mock Request:", params);
+          setTimeout(() => {
+            if (this.successCb) this.successCb({ success: true, message: "Mock Success Response" });
+          }, 800);
+        }
+      }
+    }
+  };
+}
+</script>

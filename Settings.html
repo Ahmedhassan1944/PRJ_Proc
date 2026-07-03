@@ -1,0 +1,461 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط صفحة الإعدادات
+   ═══════════════════════════════════════════ */
+
+.settings-layout {
+  display: flex; gap: 24px; align-items: flex-start;
+}
+
+/* القائمة الجانبية للإعدادات */
+.settings-nav {
+  width: 240px; flex-shrink: 0; background: var(--bg-card);
+  border: 1px solid var(--border-card); border-radius: var(--border-radius-lg);
+  padding: 12px 0;
+}
+.settings-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; color: var(--text-secondary);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border-right: 3px solid transparent; transition: all var(--transition-fast);
+}
+.settings-nav-item:hover {
+  background: var(--bg-card-hover); color: var(--text-primary);
+}
+.settings-nav-item.active {
+  color: var(--primary-light); background: rgba(59,130,246,0.1);
+  border-right-color: var(--primary-light);
+}
+.settings-nav-item .material-icons-round { font-size: 18px !important; }
+
+/* قسم المحتوى */
+.settings-content {
+  flex: 1; min-width: 0;
+}
+.settings-panel {
+  display: none; animation: fadeSlideIn 0.3s ease;
+}
+.settings-panel.active { display: block; }
+
+.settings-card {
+  background: var(--bg-card); border: 1px solid var(--border-card);
+  border-radius: var(--border-radius-lg); padding: 24px;
+  margin-bottom: 20px;
+}
+.settings-card-header {
+  margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+.settings-card-title {
+  font-size: 16px; font-weight: 800; color: var(--text-primary);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+}
+.settings-card-desc {
+  font-size: 12px; color: var(--text-muted); line-height: 1.5;
+}
+
+/* القوائم القابلة للإدارة (المناطق، التخصصات) */
+.list-manager {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.list-manager-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border); border-radius: var(--border-radius-sm);
+}
+.list-manager-item-text { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.list-manager-add {
+  display: flex; gap: 10px; margin-top: 10px;
+}
+
+/* مجموعة إعداد */
+.setting-group {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.setting-group:last-child { border-bottom: none; }
+.setting-info { flex: 1; padding-left: 20px; }
+.setting-name { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.setting-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.setting-control { width: 200px; flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  .settings-layout { flex-direction: column; }
+  .settings-nav { width: 100%; display: flex; overflow-x: auto; padding: 0; }
+  .settings-nav-item { border-right: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .settings-nav-item.active { border-right-color: transparent; border-bottom-color: var(--primary-light); }
+  .setting-group { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .setting-info { padding-left: 0; }
+  .setting-control { width: 100%; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- رأس الصفحة                               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-page-header">
+  <h2 style="font-size:var(--font-size-xl);font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px">
+    <span class="material-icons-round" style="color:var(--primary-light);font-size:26px!important">settings</span>
+    إعدادات النظام
+  </h2>
+  <button class="btn btn-primary" onclick="SETTINGS.saveAll()" id="btn-save-settings">
+    <span class="material-icons-round">save</span> حفظ الإعدادات
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- التخطيط الرئيسي                          -->
+<!-- ══════════════════════════════════════════ -->
+<div class="settings-layout">
+
+  <!-- القائمة الجانبية -->
+  <div class="settings-nav">
+    <div class="settings-nav-item active" onclick="SETTINGS.switchTab('general')" id="set-nav-general">
+      <span class="material-icons-round">tune</span> إعدادات عامة
+    </div>
+    <div class="settings-nav-item" onclick="SETTINGS.switchTab('lists')" id="set-nav-lists">
+      <span class="material-icons-round">list_alt</span> القوائم المنسدلة
+    </div>
+    <div class="settings-nav-item" onclick="SETTINGS.switchTab('notifications')" id="set-nav-notifications">
+      <span class="material-icons-round">notifications</span> التنبيهات
+    </div>
+    <div class="settings-nav-item" onclick="SETTINGS.switchTab('system')" id="set-nav-system">
+      <span class="material-icons-round">admin_panel_settings</span> النظام والأمان
+    </div>
+  </div>
+
+  <!-- المحتوى -->
+  <div class="settings-content">
+
+    <!-- ═══ إعدادات عامة ═══ -->
+    <div class="settings-panel active" id="set-panel-general">
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-title"><span class="material-icons-round">business</span> معلومات الشركة</div>
+          <div class="settings-card-desc">تُستخدم هذه المعلومات في التقارير والمخرجات الرسمية للنظام.</div>
+        </div>
+        
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">اسم الشركة</div>
+            <div class="setting-desc">يظهر في ترويسة التقارير وواجهة المستخدم</div>
+          </div>
+          <div class="setting-control">
+            <input type="text" class="form-control" id="conf-companyName" placeholder="شركة المقاولات...">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">عنوان النظام</div>
+            <div class="setting-desc">الاسم المختصر الذي يظهر في أعلى القائمة الجانبية</div>
+          </div>
+          <div class="setting-control">
+            <input type="text" class="form-control" id="conf-systemTitle" placeholder="VMS">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ القوائم المنسدلة ═══ -->
+    <div class="settings-panel" id="set-panel-lists">
+      
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-title"><span class="material-icons-round">map</span> إدارة المناطق</div>
+          <div class="settings-card-desc">المدن والمحافظات المتاحة عند إضافة مورد جديد.</div>
+        </div>
+        <div class="list-manager" id="list-regions">
+          <!-- تُعبأ ديناميكياً -->
+        </div>
+        <div class="list-manager-add">
+          <input type="text" id="new-region-input" class="form-control" placeholder="إضافة منطقة جديدة...">
+          <button class="btn btn-outline-primary" onclick="SETTINGS.addRegion()">
+            <span class="material-icons-round">add</span> إضافة
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-title"><span class="material-icons-round">category</span> فئات التخصص</div>
+          <div class="settings-card-desc">التصنيفات الرئيسية لتخصصات الموردين (مثل: مقاولات، توريد).</div>
+        </div>
+        <div class="list-manager" id="list-categories">
+          <!-- تُعبأ ديناميكياً -->
+        </div>
+        <div class="list-manager-add">
+          <input type="text" id="new-category-input" class="form-control" placeholder="إضافة فئة جديدة...">
+          <button class="btn btn-outline-primary" onclick="SETTINGS.addCategory()">
+            <span class="material-icons-round">add</span> إضافة
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══ التنبيهات ═══ -->
+    <div class="settings-panel" id="set-panel-notifications">
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-title"><span class="material-icons-round">notifications_active</span> إعدادات التنبيه</div>
+          <div class="settings-card-desc">متى وكيف يقوم النظام بإرسال التنبيهات بوثائق الموردين.</div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">البريد الإلكتروني للإشعارات</div>
+            <div class="setting-desc">البريد الافتراضي الذي تُرسل إليه تقارير التنبيهات المجدولة.</div>
+          </div>
+          <div class="setting-control">
+            <input type="email" class="form-control" id="conf-alertEmail" placeholder="admin@company.com" dir="ltr">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">أيام التنبيه المبكر (عاجل)</div>
+            <div class="setting-desc">عدد الأيام قبل الانتهاء لاعتبار الوثيقة "عاجلة" (الافتراضي 30).</div>
+          </div>
+          <div class="setting-control">
+            <input type="number" class="form-control" id="conf-warningDays" min="7" max="90" value="30">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">أيام التنبيه الحرج (حرج)</div>
+            <div class="setting-desc">عدد الأيام قبل الانتهاء لاعتبار الوثيقة "حرجة" (الافتراضي 7).</div>
+          </div>
+          <div class="setting-control">
+            <input type="number" class="form-control" id="conf-criticalDays" min="1" max="15" value="7">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ النظام والأمان ═══ -->
+    <div class="settings-panel" id="set-panel-system">
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-title"><span class="material-icons-round">security</span> إعدادات النظام المتقدمة</div>
+          <div class="settings-card-desc">خيارات النسخ الاحتياطي والصيانة.</div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">تفعيل الوضع الداكن</div>
+            <div class="setting-desc">تغيير المظهر العام للنظام (قريباً).</div>
+          </div>
+          <div class="setting-control" style="text-align:left">
+            <span class="badge badge-gray">قيد التطوير</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-info">
+            <div class="setting-name">أرشفة الموردين المحذوفين</div>
+            <div class="setting-desc">الاحتفاظ بنسخة من بيانات الموردين المحذوفين في ورقة مخفية.</div>
+          </div>
+          <div class="setting-control">
+            <select class="form-control form-select" id="conf-archiveDeleted">
+              <option value="true">تفعيل</option>
+              <option value="false">تعطيل (حذف نهائي)</option>
+            </select>
+          </div>
+        </div>
+        
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+          <button class="btn btn-outline-primary w-100" onclick="SETTINGS.exportBackup()">
+            <span class="material-icons-round">cloud_download</span> تصدير نسخة احتياطية (JSON)
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /.settings-content -->
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق صفحة الإعدادات
+// ══════════════════════════════════════════════
+const SETTINGS = {
+  
+  _configData: null,
+
+  init(config) {
+    this._configData = JSON.parse(JSON.stringify(config || {})); // Deep copy
+    this._populateForm();
+  },
+
+  switchTab(tabId) {
+    document.querySelectorAll('.settings-nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.settings-panel').forEach(el => el.classList.remove('active'));
+
+    document.getElementById(`set-nav-${tabId}`)?.classList.add('active');
+    document.getElementById(`set-panel-${tabId}`)?.classList.add('active');
+  },
+
+  _populateForm() {
+    const c = this._configData;
+    if(!c) return;
+
+    // عام
+    const setVal = (id, val) => { const el = document.getElementById(id); if(el) el.value = val || ''; };
+    setVal('conf-companyName', c.companyName);
+    setVal('conf-systemTitle', c.systemTitle);
+    
+    // التنبيهات
+    setVal('conf-alertEmail', c.alertEmail);
+    setVal('conf-warningDays', c.alertThresholds?.warning || 30);
+    setVal('conf-criticalDays', c.alertThresholds?.critical || 7);
+    
+    // النظام
+    setVal('conf-archiveDeleted', c.archiveDeleted === false ? "false" : "true");
+
+    this._renderRegions();
+    this._renderCategories();
+  },
+
+  // ── إدارة المناطق ───────────────────────────────────
+  _renderRegions() {
+    const container = document.getElementById('list-regions');
+    if(!container) return;
+    const regions = this._configData.regions || [];
+    
+    if(regions.length === 0) {
+      container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:10px">لا توجد مناطق.</div>';
+      return;
+    }
+
+    container.innerHTML = regions.map((r, index) => `
+      <div class="list-manager-item">
+        <span class="list-manager-item-text">${r}</span>
+        <button class="btn-icon" onclick="SETTINGS.removeRegion(${index})" title="حذف">
+          <span class="material-icons-round" style="color:var(--danger)">delete</span>
+        </button>
+      </div>
+    `).join('');
+  },
+
+  addRegion() {
+    const input = document.getElementById('new-region-input');
+    const val = input.value.trim();
+    if(!val) return;
+    
+    if(!this._configData.regions) this._configData.regions = [];
+    if(this._configData.regions.includes(val)) {
+      APP.showToast('تنبيه', 'المنطقة موجودة مسبقاً', 'warning');
+      return;
+    }
+    
+    this._configData.regions.push(val);
+    input.value = '';
+    this._renderRegions();
+  },
+
+  removeRegion(index) {
+    if(!confirm('هل أنت متأكد من حذف هذه المنطقة؟')) return;
+    this._configData.regions.splice(index, 1);
+    this._renderRegions();
+  },
+
+  // ── إدارة فئات التخصص ──────────────────────────────
+  _renderCategories() {
+    const container = document.getElementById('list-categories');
+    if(!container) return;
+    const cats = this._configData.specialtyCategories || [];
+    
+    if(cats.length === 0) {
+      container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:10px">لا توجد فئات.</div>';
+      return;
+    }
+
+    container.innerHTML = cats.map((c, index) => `
+      <div class="list-manager-item">
+        <span class="list-manager-item-text">${c}</span>
+        <button class="btn-icon" onclick="SETTINGS.removeCategory(${index})" title="حذف">
+          <span class="material-icons-round" style="color:var(--danger)">delete</span>
+        </button>
+      </div>
+    `).join('');
+  },
+
+  addCategory() {
+    const input = document.getElementById('new-category-input');
+    const val = input.value.trim();
+    if(!val) return;
+    
+    if(!this._configData.specialtyCategories) this._configData.specialtyCategories = [];
+    if(this._configData.specialtyCategories.includes(val)) {
+      APP.showToast('تنبيه', 'الفئة موجودة مسبقاً', 'warning');
+      return;
+    }
+    
+    this._configData.specialtyCategories.push(val);
+    if(!this._configData.specialties) this._configData.specialties = {};
+    this._configData.specialties[val] = ["أخرى"]; // تهيئة افتراضية
+    input.value = '';
+    this._renderCategories();
+  },
+
+  removeCategory(index) {
+    if(!confirm('هل أنت متأكد من حذف هذه الفئة؟ سيتم حذف الأنواع المرتبطة بها.')) return;
+    const catName = this._configData.specialtyCategories[index];
+    this._configData.specialtyCategories.splice(index, 1);
+    if(this._configData.specialties && this._configData.specialties[catName]) {
+      delete this._configData.specialties[catName];
+    }
+    this._renderCategories();
+  },
+
+  // ── الحفظ والتصدير ──────────────────────────────────
+  saveAll() {
+    const btn = document.getElementById('btn-save-settings');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons-round" style="animation:spin 1s linear infinite">sync</span> جارٍ الحفظ...';
+
+    // جمع البيانات من الحقول
+    const getVal = id => document.getElementById(id)?.value?.trim();
+    
+    this._configData.companyName = getVal('conf-companyName');
+    this._configData.systemTitle = getVal('conf-systemTitle');
+    this._configData.alertEmail = getVal('conf-alertEmail');
+    
+    this._configData.alertThresholds = {
+      warning: parseInt(getVal('conf-warningDays')) || 30,
+      critical: parseInt(getVal('conf-criticalDays')) || 7
+    };
+    
+    this._configData.archiveDeleted = document.getElementById('conf-archiveDeleted')?.value === 'true';
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">save</span> حفظ الإعدادات';
+        
+        if (r && r.success) {
+          APP.showToast('تم بنجاح', 'تم حفظ الإعدادات وسيتم تطبيقها', 'success');
+          // تحديث الإعدادات في المتغير العام
+          APP._config = this._configData;
+          // تحديث العنوان إذا تغير
+          document.querySelector('.brand-name').textContent = this._configData.systemTitle || 'VMS';
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشل حفظ الإعدادات', 'error');
+        }
+      })
+      .withFailureHandler(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">save</span> حفظ الإعدادات';
+        APP.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error');
+      })
+      .handleRequest({ action: 'saveConfig', configData: this._configData });
+  },
+
+  exportBackup() {
+    APP.showToast('معلومة', 'ميزة التصدير ستتوفر قريباً', 'info');
+  }
+
+};
+</script>

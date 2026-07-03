@@ -1,0 +1,1299 @@
+<style>
+  /* ═══════════════════════════════════════════
+   أنماط نموذج المورد
+   ═══════════════════════════════════════════ */
+
+  /* مؤشر التقدم (Steps) */
+  .form-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .form-steps::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    right: 10%;
+    left: 10%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg-app);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    transition: all var(--transition);
+  }
+
+  .step-item.active .step-circle {
+    border-color: var(--primary-light);
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 0 0 4px var(--primary-glow);
+  }
+
+  .step-item.done .step-circle {
+    border-color: var(--success);
+    background: var(--success);
+    color: #fff;
+  }
+
+  .step-item.done .step-circle::after {
+    content: '✓';
+  }
+
+  .step-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .step-item.active .step-label {
+    color: var(--primary-light);
+  }
+
+  .step-item.done .step-label {
+    color: var(--success);
+  }
+
+  /* بطاقات الأقسام */
+  .form-section-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--border-radius-lg);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color var(--transition);
+  }
+
+  .form-section-card:focus-within {
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+
+  .form-section-header {
+    padding: 14px 20px;
+    background: rgba(0, 0, 0, 0.15);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .form-section-header:hover {
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-icon .material-icons-round {
+    font-size: 18px !important;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .section-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .section-toggle {
+    color: var(--text-muted);
+    transition: transform var(--transition-fast);
+  }
+
+  .form-section-card.collapsed .section-toggle {
+    transform: rotate(-90deg);
+  }
+
+  .form-section-body {
+    padding: 20px;
+  }
+
+  .form-section-card.collapsed .form-section-body {
+    display: none;
+  }
+
+  /* شارة مطلوب */
+  .required-badge {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--danger);
+    background: rgba(220, 38, 38, 0.1);
+    padding: 1px 6px;
+    border-radius: 99px;
+    margin-right: auto;
+  }
+
+  /* معاينة فورية */
+  .live-preview {
+    background: rgba(30, 64, 175, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--border-radius-lg);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+
+  .live-preview-header {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preview-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    margin: 0 auto 12px;
+  }
+
+  .preview-name {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .preview-id {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .preview-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 11px;
+  }
+
+  .preview-row:last-child {
+    border-bottom: none;
+  }
+
+  .preview-key {
+    color: var(--text-muted);
+  }
+
+  .preview-value {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  /* Auto-save مؤشر */
+  .autosave-indicator {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .autosave-indicator .material-icons-round {
+    font-size: 12px !important;
+  }
+
+  .autosave-indicator.saved {
+    color: var(--success);
+  }
+
+  .autosave-indicator.saving {
+    color: var(--warning);
+  }
+
+  /* تحقق لحظي */
+  .field-validating::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--primary-light);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  /* الحقول التي لها أيقونة حالة */
+  .input-group {
+    position: relative;
+  }
+
+  .input-group .form-control {
+    padding-left: 36px;
+  }
+
+  .input-status {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px !important;
+    pointer-events: none;
+    transition: color var(--transition-fast);
+  }
+
+  /* عداد الأحرف */
+  .char-counter {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: left;
+    margin-top: 3px;
+  }
+
+  .char-counter.near-limit {
+    color: var(--warning);
+  }
+
+  .char-counter.at-limit {
+    color: var(--danger);
+  }
+
+  /* شبكة النموذج الرئيسي */
+  .form-main-grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  @media (max-width: 900px) {
+    .form-main-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .live-preview {
+      position: static;
+    }
+
+    .form-steps::before {
+      display: none;
+    }
+
+    .step-label {
+      display: none;
+    }
+  }
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- رأس الصفحة                               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-page-header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn btn-ghost btn-sm" onclick="APP.navigateTo('suppliers')">
+      <span class="material-icons-round">arrow_forward</span>
+      الموردون
+    </button>
+    <h2 id="form-page-title"
+      style="font-size:var(--font-size-xl);font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px">
+      <span class="material-icons-round" style="color:var(--primary-light);font-size:26px!important">person_add</span>
+      إضافة مورد جديد
+    </h2>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="autosave-indicator" id="autosave-indicator">
+      <span class="material-icons-round">cloud_done</span>
+      <span id="autosave-text">جاهز</span>
+    </div>
+    <button class="btn btn-ghost" onclick="SUPPLIER_FORM.reset()" id="form-reset-btn">
+      <span class="material-icons-round">restart_alt</span> إعادة تعيين
+    </button>
+    <button class="btn btn-primary" onclick="SUPPLIER_FORM.submit()" id="form-submit-btn">
+      <span class="material-icons-round">save</span>
+      <span id="form-submit-label">حفظ المورد</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- مؤشر التقدم (4 أقسام)                   -->
+<!-- ══════════════════════════════════════════ -->
+<div class="form-steps" id="form-steps">
+  <div class="step-item active" id="step-1">
+    <div class="step-circle">1</div>
+    <div class="step-label">البيانات الأساسية</div>
+  </div>
+  <div class="step-item" id="step-2">
+    <div class="step-circle">2</div>
+    <div class="step-label">التخصص والموقع</div>
+  </div>
+  <div class="step-item" id="step-3">
+    <div class="step-circle">3</div>
+    <div class="step-label">الوثائق والضرائب</div>
+  </div>
+  <div class="step-item" id="step-4">
+    <div class="step-circle">4</div>
+    <div class="step-label">البيانات المالية</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- الشبكة الرئيسية (النموذج + المعاينة)     -->
+<!-- ══════════════════════════════════════════ -->
+<div class="form-main-grid">
+
+  <!-- ── النموذج ───────────────────────────── -->
+  <div id="form-sections">
+
+    <!-- ═══ القسم 1: البيانات الأساسية ═══ -->
+    <div class="form-section-card" id="section-1">
+      <div class="form-section-header" onclick="SUPPLIER_FORM.toggleSection('section-1')">
+        <div class="section-icon" style="background:rgba(30,64,175,0.15)">
+          <span class="material-icons-round" style="color:var(--primary-light)">person</span>
+        </div>
+        <div>
+          <div class="section-title">البيانات الأساسية</div>
+          <div class="section-subtitle">الاسم والهاتف والحالة</div>
+        </div>
+        <span class="required-badge">مطلوب</span>
+        <span class="material-icons-round section-toggle">expand_more</span>
+      </div>
+      <div class="form-section-body">
+        <div class="form-grid">
+
+          <!-- اسم المورد -->
+          <div class="form-group col-span-2">
+            <label class="form-label" for="f-supplierName">
+              <span class="material-icons-round">badge</span>
+              اسم المورد / الشركة <span class="required-star">*</span>
+            </label>
+            <input type="text" id="f-supplierName" class="form-control" maxlength="200"
+              placeholder="مثال: شركة النهضة للمقاولات" oninput="SUPPLIER_FORM.onInput('supplierName', this.value)"
+              onblur="SUPPLIER_FORM.validateField('supplierName')">
+            <div class="char-counter" id="cc-supplierName">0 / 200</div>
+            <div class="form-error" id="err-supplierName" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- الهاتف -->
+          <div class="form-group">
+            <label class="form-label" for="f-phone">
+              <span class="material-icons-round">phone</span>
+              رقم الهاتف <span class="required-star">*</span>
+            </label>
+            <div class="input-group">
+              <input type="tel" id="f-phone" class="form-control" maxlength="20" placeholder="+96890000000 أو 90000000"
+                oninput="SUPPLIER_FORM.onInput('phone', this.value)" onblur="SUPPLIER_FORM.validateField('phone')"
+                dir="ltr" style="text-align:right">
+              <span class="material-icons-round input-status" id="status-phone" style="display:none"></span>
+            </div>
+            <div class="form-error" id="err-phone" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- حالة المورد -->
+          <div class="form-group">
+            <label class="form-label" for="f-status">
+              <span class="material-icons-round">info</span>
+              حالة المورد <span class="required-star">*</span>
+            </label>
+            <select id="f-status" class="form-control form-select"
+              onchange="SUPPLIER_FORM.onInput('status', this.value)">
+              <option value="نشط">✅ نشط</option>
+              <option value="موقوف">🚫 موقوف</option>
+              <option value="تحت المراجعة">🔍 تحت المراجعة</option>
+              <option value="مستندات منتهية">⚠️ مستندات منتهية</option>
+            </select>
+          </div>
+
+          <!-- العنوان -->
+          <div class="form-group col-span-2">
+            <label class="form-label" for="f-address">
+              <span class="material-icons-round">location_on</span>
+              العنوان التفصيلي
+            </label>
+            <textarea id="f-address" class="form-control" rows="2" maxlength="300"
+              placeholder="المنطقة الصناعية، شارع السلام، مسقط"
+              oninput="SUPPLIER_FORM.onInput('address', this.value)"></textarea>
+          </div>
+
+          <!-- ملاحظات -->
+          <div class="form-group col-span-2">
+            <label class="form-label" for="f-notes">
+              <span class="material-icons-round">notes</span>
+              ملاحظات إضافية
+            </label>
+            <textarea id="f-notes" class="form-control" rows="2" maxlength="500" placeholder="أي معلومات إضافية..."
+              oninput="SUPPLIER_FORM.onInput('notes', this.value)"></textarea>
+            <div class="char-counter" id="cc-notes">0 / 500</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ القسم 2: التخصص والموقع ═══ -->
+    <div class="form-section-card" id="section-2">
+      <div class="form-section-header" onclick="SUPPLIER_FORM.toggleSection('section-2')">
+        <div class="section-icon" style="background:rgba(6,182,212,0.12)">
+          <span class="material-icons-round" style="color:var(--cyan)">category</span>
+        </div>
+        <div>
+          <div class="section-title">التخصص والموقع</div>
+          <div class="section-subtitle">المنطقة وفئة التخصص</div>
+        </div>
+        <span class="required-badge">مطلوب</span>
+        <span class="material-icons-round section-toggle">expand_more</span>
+      </div>
+      <div class="form-section-body">
+        <div class="form-grid">
+
+          <!-- المنطقة -->
+          <div class="form-group">
+            <label class="form-label" for="f-region">
+              <span class="material-icons-round">map</span>
+              المنطقة <span class="required-star">*</span>
+            </label>
+            <select id="f-region" class="form-control form-select"
+              onchange="SUPPLIER_FORM.onInput('region', this.value)">
+              <option value="">-- اختر المنطقة --</option>
+            </select>
+            <div class="form-error" id="err-region" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- فئة التخصص -->
+          <div class="form-group">
+            <label class="form-label" for="f-specialtyCategory">
+              <span class="material-icons-round">category</span>
+              فئة التخصص <span class="required-star">*</span>
+            </label>
+            <select id="f-specialtyCategory" class="form-control form-select"
+              onchange="SUPPLIER_FORM.onSpecialtyCategoryChange(this.value)">
+              <option value="">-- اختر فئة التخصص --</option>
+            </select>
+            <div class="form-error" id="err-specialtyCategory" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- نوع التخصص -->
+          <div class="form-group col-span-2">
+            <label class="form-label" for="f-specialtyType">
+              <span class="material-icons-round">build</span>
+              نوع التخصص <span class="required-star">*</span>
+            </label>
+            <select id="f-specialtyType" class="form-control form-select"
+              onchange="SUPPLIER_FORM.onInput('specialtyType', this.value)">
+              <option value="">-- اختر نوع التخصص --</option>
+            </select>
+            <div class="form-error" id="err-specialtyType" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ القسم 3: الوثائق والضرائب ═══ -->
+    <div class="form-section-card" id="section-3">
+      <div class="form-section-header" onclick="SUPPLIER_FORM.toggleSection('section-3')">
+        <div class="section-icon" style="background:rgba(234,88,12,0.12)">
+          <span class="material-icons-round" style="color:var(--critical)">description</span>
+        </div>
+        <div>
+          <div class="section-title">الوثائق والضرائب</div>
+          <div class="section-subtitle">السجل التجاري والبطاقة الضريبية</div>
+        </div>
+        <span class="required-badge">مطلوب</span>
+        <span class="material-icons-round section-toggle">expand_more</span>
+      </div>
+      <div class="form-section-body">
+        <div class="form-grid">
+
+          <!-- رقم السجل التجاري -->
+          <div class="form-group">
+            <label class="form-label" for="f-commercialRegNo">
+              <span class="material-icons-round">business</span>
+              رقم السجل التجاري <span class="required-star">*</span>
+            </label>
+            <div class="input-group">
+              <input type="text" id="f-commercialRegNo" class="form-control" maxlength="15" placeholder="1234567"
+                oninput="SUPPLIER_FORM.onInput('commercialRegNo', this.value)"
+                onblur="SUPPLIER_FORM.validateField('commercialRegNo')">
+              <span class="material-icons-round input-status" id="status-commercialRegNo" style="display:none"></span>
+            </div>
+            <div class="form-hint">7 إلى 10 أرقام</div>
+            <div class="form-error" id="err-commercialRegNo" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- تاريخ انتهاء السجل -->
+          <div class="form-group">
+            <label class="form-label" for="f-commercialRegExpiry">
+              <span class="material-icons-round">event</span>
+              تاريخ انتهاء السجل <span class="required-star">*</span>
+            </label>
+            <input type="date" id="f-commercialRegExpiry" class="form-control"
+              oninput="SUPPLIER_FORM.onInput('commercialRegExpiry', this.value)"
+              onblur="SUPPLIER_FORM.validateField('commercialRegExpiry')">
+            <div class="form-error" id="err-commercialRegExpiry" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+            <div class="form-hint" id="hint-commercialRegExpiry"></div>
+          </div>
+
+          <!-- رقم البطاقة الضريبية -->
+          <div class="form-group">
+            <label class="form-label" for="f-taxCardNo">
+              <span class="material-icons-round">receipt_long</span>
+              رقم البطاقة الضريبية
+            </label>
+            <div class="input-group">
+              <input type="text" id="f-taxCardNo" class="form-control" maxlength="20" placeholder="اختياري"
+                oninput="SUPPLIER_FORM.onInput('taxCardNo', this.value)"
+                onblur="SUPPLIER_FORM.validateField('taxCardNo')">
+              <span class="material-icons-round input-status" id="status-taxCardNo" style="display:none"></span>
+            </div>
+            <div class="form-hint">6 إلى 15 خانة</div>
+            <div class="form-error" id="err-taxCardNo" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- تاريخ انتهاء البطاقة -->
+          <div class="form-group">
+            <label class="form-label" for="f-taxCardExpiry">
+              <span class="material-icons-round">event</span>
+              تاريخ انتهاء البطاقة
+            </label>
+            <input type="date" id="f-taxCardExpiry" class="form-control"
+              oninput="SUPPLIER_FORM.onInput('taxCardExpiry', this.value)">
+            <div class="form-hint" id="hint-taxCardExpiry"></div>
+          </div>
+
+          <!-- ضريبة القيمة المضافة -->
+          <div class="form-group col-span-2">
+            <label class="form-label">
+              <span class="material-icons-round">receipt</span>
+              مسجّل في ضريبة القيمة المضافة (VAT)؟ <span class="required-star">*</span>
+            </label>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">
+              <label
+                style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;border-radius:var(--border-radius-sm);border:1px solid var(--border);transition:all var(--transition-fast)"
+                id="vat-yes-label">
+                <input type="radio" name="vatRegistered" value="نعم" id="f-vat-yes"
+                  onchange="SUPPLIER_FORM.onInput('vatRegistered','نعم')" style="cursor:pointer">
+                <span class="material-icons-round"
+                  style="color:var(--success);font-size:18px!important">check_circle</span>
+                <span style="font-size:13px;font-weight:600">نعم، مسجّل</span>
+              </label>
+              <label
+                style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;border-radius:var(--border-radius-sm);border:1px solid var(--border);transition:all var(--transition-fast)"
+                id="vat-no-label">
+                <input type="radio" name="vatRegistered" value="لا" id="f-vat-no"
+                  onchange="SUPPLIER_FORM.onInput('vatRegistered','لا')" style="cursor:pointer" checked>
+                <span class="material-icons-round" style="color:var(--danger);font-size:18px!important">cancel</span>
+                <span style="font-size:13px;font-weight:600">لا، غير مسجّل</span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ القسم 4: البيانات المالية ═══ -->
+    <div class="form-section-card" id="section-4">
+      <div class="form-section-header" onclick="SUPPLIER_FORM.toggleSection('section-4')">
+        <div class="section-icon" style="background:rgba(22,163,74,0.12)">
+          <span class="material-icons-round" style="color:var(--success)">account_balance</span>
+        </div>
+        <div>
+          <div class="section-title">البيانات المالية والبنكية</div>
+          <div class="section-subtitle">IBAN ورقم الحساب البنكي</div>
+        </div>
+        <span class="material-icons-round section-toggle">expand_more</span>
+      </div>
+      <div class="form-section-body">
+        <div class="form-grid">
+
+          <!-- IBAN -->
+          <div class="form-group col-span-2">
+            <label class="form-label" for="f-iban">
+              <span class="material-icons-round">account_balance_wallet</span>
+              رقم IBAN <span class="required-star">*</span>
+            </label>
+            <div class="input-group" style="position:relative">
+              <input type="text" id="f-iban" class="form-control" maxlength="34" placeholder="OM810180000010101234567"
+                oninput="SUPPLIER_FORM.onIBANInput(this.value)" onblur="SUPPLIER_FORM.validateField('iban')"
+                style="font-family:monospace;letter-spacing:1px;font-size:13px" dir="ltr" autocomplete="off">
+              <span class="material-icons-round input-status" id="status-iban" style="display:none"></span>
+            </div>
+            <div class="form-hint" id="iban-hint">يبدأ بـ OM بالنسبة للعُمان (23 خانة)</div>
+            <div class="form-error" id="err-iban" style="display:none">
+              <span class="material-icons-round">error</span> <span></span>
+            </div>
+          </div>
+
+          <!-- رقم الحساب البنكي -->
+          <div class="form-group">
+            <label class="form-label" for="f-bankAccount">
+              <span class="material-icons-round">credit_card</span>
+              رقم الحساب البنكي
+            </label>
+            <input type="text" id="f-bankAccount" class="form-control" placeholder="اختياري"
+              oninput="SUPPLIER_FORM.onInput('bankAccount', this.value)" dir="ltr" style="text-align:right">
+          </div>
+
+          <!-- اسم البنك -->
+          <div class="form-group">
+            <label class="form-label" for="f-bankName">
+              <span class="material-icons-round">account_balance</span>
+              اسم البنك
+            </label>
+            <input type="text" id="f-bankName" class="form-control" placeholder="مثال: بنك مسقط"
+              oninput="SUPPLIER_FORM.onInput('bankName', this.value)">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- أزرار الحفظ في أسفل -->
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-ghost" onclick="APP.navigateTo('suppliers')">
+        <span class="material-icons-round">close</span> إلغاء
+      </button>
+      <button class="btn btn-primary" onclick="SUPPLIER_FORM.submit()" id="form-submit-btn-bottom">
+        <span class="material-icons-round">save</span>
+        <span id="form-submit-label-2">حفظ المورد</span>
+      </button>
+    </div>
+
+  </div><!-- /#form-sections -->
+
+  <!-- ── المعاينة الفورية ──────────────────── -->
+  <div class="live-preview">
+    <div class="live-preview-header">
+      <span class="material-icons-round" style="font-size:14px!important">preview</span>
+      معاينة فورية
+    </div>
+    <div class="preview-avatar" id="preview-avatar">؟</div>
+    <div class="preview-name" id="preview-name">اسم المورد</div>
+    <div class="preview-id" id="preview-id">—</div>
+
+    <div class="preview-row">
+      <span class="preview-key">المنطقة</span>
+      <span class="preview-value" id="preview-region">—</span>
+    </div>
+    <div class="preview-row">
+      <span class="preview-key">التخصص</span>
+      <span class="preview-value" id="preview-specialty">—</span>
+    </div>
+    <div class="preview-row">
+      <span class="preview-key">الهاتف</span>
+      <span class="preview-value" id="preview-phone" dir="ltr">—</span>
+    </div>
+    <div class="preview-row">
+      <span class="preview-key">الحالة</span>
+      <span class="preview-value" id="preview-status">✅ نشط</span>
+    </div>
+    <div class="preview-row">
+      <span class="preview-key">السجل ينتهي</span>
+      <span class="preview-value" id="preview-cr-expiry" style="color:var(--text-muted)">—</span>
+    </div>
+    <div class="preview-row">
+      <span class="preview-key">IBAN</span>
+      <span class="preview-value" id="preview-iban" dir="ltr" style="font-family:monospace;font-size:10px">—</span>
+    </div>
+    <div class="preview-row">
+      <span class="preview-key">VAT</span>
+      <span class="preview-value" id="preview-vat">❌ غير مسجّل</span>
+    </div>
+
+    <!-- مؤشر اكتمال النموذج -->
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:5px">
+        <span>اكتمال النموذج</span>
+        <span id="form-completion-pct">0%</span>
+      </div>
+      <div style="height:4px;background:var(--border);border-radius:99px;overflow:hidden">
+        <div id="form-completion-bar"
+          style="height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--cyan));border-radius:99px;transition:width 0.4s ease">
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.form-main-grid -->
+
+<script>
+  // ══════════════════════════════════════════════
+  // كائن منطق نموذج المورد
+  // ══════════════════════════════════════════════
+  const SUPPLIER_FORM = {
+
+    _mode: 'add',     // 'add' | 'edit'
+    _supplierId: null,
+    _formData: {},
+    _errors: {},
+    _autoSaveTimer: null,
+    _config: null,
+
+    // الحقول الإلزامية
+    REQUIRED_FIELDS: ['supplierName', 'phone', 'region', 'specialtyCategory',
+      'specialtyType', 'commercialRegNo', 'commercialRegExpiry', 'iban'],
+
+    /**
+     * تهيئة النموذج
+     * @param {Object} options - { mode, supplierId, config }
+     */
+    init(options) {
+      this._mode = options.mode || 'add';
+      this._supplierId = options.supplierId || null;
+      this._config = options.config || {};
+      this._formData = {};
+      this._errors = {};
+
+      this._setPageTitle();
+      this._resetSteps();
+
+      // Check if options are missing, and fetch dynamically if needed
+      if (!this._config.regions || !this._config.specialties) {
+        APP.showGlobalLoader('جارٍ تحديث القوائم...');
+        google.script.run
+          .withSuccessHandler((r) => {
+            if (r && r.success) {
+              this._config.regions = r.regions;
+              this._config.specialtyCategories = r.specialtyCategories;
+              this._config.specialties = r.specialtyTypes;
+              this._populateDropdowns();
+              if (this._mode === 'edit' && this._supplierId) {
+                this._loadSupplierData(this._supplierId);
+              } else {
+                APP.hideGlobalLoader();
+                this._updateCompletion();
+              }
+            } else {
+              APP.hideGlobalLoader();
+              APP.showToast('خطأ', 'فشل جلب القوائم', 'error');
+            }
+          })
+          .withFailureHandler(() => {
+            APP.hideGlobalLoader();
+            APP.showToast('خطأ', 'فشل الاتصال بالخادم', 'error');
+          })
+          .getFormOptions();
+      } else {
+        this._populateDropdowns();
+        if (this._mode === 'edit' && this._supplierId) {
+          this._loadSupplierData(this._supplierId);
+        } else {
+          this._updateCompletion();
+        }
+      }
+
+      this._initAutoSave();
+      this._initDateHints();
+    },
+
+    // ── تعبئة القوائم المنسدلة من Config ─────────────────
+    _populateDropdowns() {
+      const config = this._config;
+
+      // المناطق
+      const regionSel = document.getElementById('f-region');
+      if (regionSel && config.regions) {
+        regionSel.innerHTML = '<option value="">-- اختر المنطقة --</option>' +
+          config.regions.map(r => `<option value="${r}">${r}</option>`).join('');
+      }
+
+      // فئات التخصص
+      const catSel = document.getElementById('f-specialtyCategory');
+      if (catSel && config.specialtyCategories) {
+        catSel.innerHTML = '<option value="">-- اختر فئة التخصص --</option>' +
+          config.specialtyCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+    },
+
+    // ── تحميل بيانات المورد للتعديل ──────────────────────
+    _loadSupplierData(id) {
+      APP.showGlobalLoader('جارٍ تحميل بيانات المورد...');
+      google.script.run
+        .withSuccessHandler((r) => {
+          APP.hideGlobalLoader();
+          if (r && r.success && r.supplier) {
+            this._fillForm(r.supplier);
+          } else {
+            APP.showToast('خطأ', 'لم يتم العثور على المورد', 'error');
+            APP.navigateTo('suppliers');
+          }
+        })
+        .withFailureHandler(() => { APP.hideGlobalLoader(); APP.showToast('خطأ', 'تعذّر تحميل البيانات', 'error'); })
+        .handleRequest({ action: 'getSupplierById', supplierId: id });
+    },
+
+    // ── تعبئة النموذج ببيانات المورد ─────────────────────
+    _fillForm(supplier) {
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (!el || val === undefined || val === null) return;
+        if (el.type === 'date' && val instanceof Date) {
+          const y = val.getFullYear();
+          const m = String(val.getMonth() + 1).padStart(2, '0');
+          const d = String(val.getDate()).padStart(2, '0');
+          el.value = `${y}-${m}-${d}`;
+        } else {
+          el.value = String(val);
+        }
+        this._formData[el.id.replace('f-', '')] = String(val);
+      };
+
+      set('f-supplierName', supplier.supplierName);
+      set('f-phone', supplier.phone);
+      set('f-status', supplier.status);
+      set('f-address', supplier.address);
+      set('f-notes', supplier.notes);
+      set('f-region', supplier.region);
+      set('f-specialtyCategory', supplier.specialtyCategory);
+      set('f-commercialRegNo', supplier.commercialRegNo);
+      set('f-commercialRegExpiry', supplier.commercialRegExpiry);
+      set('f-taxCardNo', supplier.taxCardNo);
+      set('f-taxCardExpiry', supplier.taxCardExpiry);
+      set('f-iban', supplier.iban);
+      set('f-bankAccount', supplier.bankAccount);
+      set('f-bankName', supplier.bankName);
+
+      // VAT
+      if (supplier.vatRegistered === 'نعم') {
+        document.getElementById('f-vat-yes').checked = true;
+        this._formData.vatRegistered = 'نعم';
+      } else {
+        document.getElementById('f-vat-no').checked = true;
+        this._formData.vatRegistered = 'لا';
+      }
+
+      // تحميل أنواع التخصص
+      if (supplier.specialtyCategory) {
+        this.onSpecialtyCategoryChange(supplier.specialtyCategory, supplier.specialtyType);
+      }
+
+      this._updatePreview();
+      this._updateCompletion();
+      this._updateSteps();
+    },
+
+    // ── معالجة الإدخال ───────────────────────────────────
+    onInput(field, value) {
+      this._formData[field] = value;
+      this._updatePreview();
+      this._updateCompletion();
+      this._updateSteps();
+      this._triggerAutoSave();
+
+      // عداد الأحرف
+      const ccEl = document.getElementById(`cc-${field}`);
+      if (ccEl) {
+        const el = document.getElementById(`f-${field}`);
+        const max = el ? el.maxLength : 0;
+        const len = value.length;
+        ccEl.textContent = `${len} / ${max}`;
+        ccEl.classList.toggle('near-limit', len > max * 0.8);
+        ccEl.classList.toggle('at-limit', len >= max);
+      }
+
+      // إخفاء رسالة الخطأ عند الكتابة
+      this._hideError(field);
+    },
+
+    // ── IBAN خاص (تنسيق أثناء الكتابة) ──────────────────
+    onIBANInput(value) {
+      const clean = value.replace(/\s/g, '').toUpperCase();
+      this.onInput('iban', clean);
+
+      const statusEl = document.getElementById('status-iban');
+      const hintEl = document.getElementById('iban-hint');
+
+      if (clean.length === 0) {
+        if (statusEl) statusEl.style.display = 'none';
+        if (hintEl) hintEl.textContent = 'يبدأ بـ OM بالنسبة للعُمان (24 خانة)';
+        return;
+      }
+
+      if (!clean.startsWith('OM')) {
+        if (hintEl) hintEl.textContent = '⚠️ IBAN العُماني يبدأ بـ OM';
+      } else if (clean.length < 24) {
+        if (hintEl) hintEl.textContent = `${clean.length} / 24 خانة`;
+      } else if (clean.length === 24) {
+        if (hintEl) hintEl.textContent = '✓ الطول صحيح — سيتم التحقق رياضياً عند الحفظ';
+      } else {
+        if (hintEl) hintEl.textContent = `⚠️ IBAN العُماني 24 خانة فقط (${clean.length} حالياً)`;
+      }
+    },
+
+    // ── تغيير فئة التخصص ────────────────────────────────
+    onSpecialtyCategoryChange(category, preselect) {
+      this._formData.specialtyCategory = category;
+      const typeSel = document.getElementById('f-specialtyType');
+      if (!typeSel) return;
+
+      const specialtiesObj = this._config.specialties || this._config.specialtyTypes || {};
+      const types = specialtiesObj[category] || [];
+
+      typeSel.innerHTML = '<option value="">-- اختر نوع التخصص --</option>' +
+        types.map(t => `<option value="${t}">${t}</option>`).join('');
+
+      if (preselect) {
+        typeSel.value = preselect;
+        this._formData.specialtyType = preselect;
+      }
+      this._updatePreview();
+      this._updateCompletion();
+    },
+
+    // ── تلميحات التواريخ ─────────────────────────────────
+    _initDateHints() {
+      ['f-commercialRegExpiry', 'f-taxCardExpiry'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const field = id.replace('f-', '');
+          const hintId = 'hint-' + field;
+          const hintEl = document.getElementById(hintId);
+          if (!hintEl || !el.value) return;
+
+          const diff = Math.round((new Date(el.value) - new Date()) / 86400000);
+          if (diff < 0) hintEl.textContent = `⛔ منتهية منذ ${Math.abs(diff)} يوم`;
+          else if (diff === 0) hintEl.textContent = '⚠️ تنتهي اليوم';
+          else if (diff <= 7) hintEl.textContent = `🔴 تنتهي خلال ${diff} أيام`;
+          else if (diff <= 30) hintEl.textContent = `🟡 تنتهي خلال ${diff} يوماً`;
+          else hintEl.textContent = `✅ ${diff} يوم متبقياً`;
+        });
+      });
+    },
+
+    // ── المعاينة الفورية ──────────────────────────────────
+    _updatePreview() {
+      const d = this._formData;
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '—'; };
+
+      const name = d.supplierName || 'اسم المورد';
+      document.getElementById('preview-avatar').textContent = name.charAt(0) || '؟';
+      document.getElementById('preview-name').textContent = name;
+
+      const statusEmojis = { 'نشط': '✅', 'موقوف': '🚫', 'تحت المراجعة': '🔍', 'مستندات منتهية': '⚠️' };
+      set('preview-region', d.region);
+      set('preview-specialty', d.specialtyType || d.specialtyCategory);
+      set('preview-phone', d.phone);
+      set('preview-status', (statusEmojis[d.status] || '✅') + ' ' + (d.status || 'نشط'));
+      set('preview-iban', d.iban ? d.iban.match(/.{1,4}/g)?.join(' ') : null);
+      set('preview-vat', d.vatRegistered === 'نعم' ? '✅ مسجّل' : '❌ غير مسجّل');
+
+      // تاريخ انتهاء السجل
+      if (d.commercialRegExpiry) {
+        const diff = Math.round((new Date(d.commercialRegExpiry) - new Date()) / 86400000);
+        const el = document.getElementById('preview-cr-expiry');
+        if (el) {
+          el.textContent = d.commercialRegExpiry;
+          el.style.color = diff < 0 ? 'var(--danger)' : diff <= 30 ? 'var(--warning)' : 'var(--success)';
+        }
+      }
+    },
+
+    // ── مؤشر الاكتمال ────────────────────────────────────
+    _updateCompletion() {
+      const filled = this.REQUIRED_FIELDS.filter(f => this._formData[f] && String(this._formData[f]).trim() !== '').length;
+      const pct = Math.round((filled / this.REQUIRED_FIELDS.length) * 100);
+      document.getElementById('form-completion-pct').textContent = pct + '%';
+      document.getElementById('form-completion-bar').style.width = pct + '%';
+    },
+
+    // ── تحديث مؤشر الخطوات ───────────────────────────────
+    _updateSteps() {
+      const d = this._formData;
+      const done1 = d.supplierName && d.phone;
+      const done2 = d.region && d.specialtyCategory && d.specialtyType;
+      const done3 = d.commercialRegNo && d.commercialRegExpiry;
+      const done4 = d.iban;
+
+      this._setStep(1, done1 ? 'done' : 'active');
+      this._setStep(2, done2 ? 'done' : done1 ? 'active' : '');
+      this._setStep(3, done3 ? 'done' : done2 ? 'active' : '');
+      this._setStep(4, done4 ? 'done' : done3 ? 'active' : '');
+    },
+
+    _setStep(n, state) {
+      const el = document.getElementById(`step-${n}`);
+      if (!el) return;
+      el.className = 'step-item ' + state;
+      if (state === 'done') el.querySelector('.step-circle').innerHTML = '';
+      else el.querySelector('.step-circle').textContent = n;
+    },
+
+    _resetSteps() {
+      [1, 2, 3, 4].forEach(n => this._setStep(n, n === 1 ? 'active' : ''));
+    },
+
+    // ── طي/نشر الأقسام ───────────────────────────────────
+    toggleSection(id) {
+      document.getElementById(id)?.classList.toggle('collapsed');
+    },
+
+    // ── الحفظ التلقائي ────────────────────────────────────
+    _initAutoSave() {
+      clearInterval(this._autoSaveTimer);
+      this._autoSaveTimer = setInterval(() => this._autoSave(), 120000); // كل دقيقتين
+    },
+
+    _autoSave() {
+      if (Object.keys(this._formData).length === 0) return;
+      const indicator = document.getElementById('autosave-indicator');
+      const text = document.getElementById('autosave-text');
+      if (indicator) indicator.className = 'autosave-indicator saving';
+      if (text) text.textContent = 'جارٍ الحفظ...';
+
+      try {
+        sessionStorage.setItem('vms_draft', JSON.stringify(this._formData));
+        setTimeout(() => {
+          if (indicator) indicator.className = 'autosave-indicator saved';
+          if (text) text.textContent = 'تم الحفظ المؤقت';
+        }, 600);
+      } catch (e) { /* صامت */ }
+    },
+
+    _triggerAutoSave() {
+      clearTimeout(this._autoSaveTimer);
+      this._autoSaveTimer = setTimeout(() => this._autoSave(), 3000);
+    },
+
+    // ── التحقق من الحقل ──────────────────────────────────
+    validateField(field) {
+      const el = document.getElementById(`f-${field}`);
+      const val = el ? el.value.trim() : '';
+
+      // حقول مطلوبة
+      if (this.REQUIRED_FIELDS.includes(field) && !val) {
+        this._showError(field, 'هذا الحقل مطلوب');
+        return false;
+      }
+
+      // الهاتف
+      if (field === 'phone' && val) {
+        const clean = val.replace(/[\s\-\(\)]/g, '');
+        if (!/^(\+968)?[279]\d{7}$/.test(clean)) {
+          this._showError(field, 'رقم الهاتف العُماني غير صحيح');
+          this._setInputStatus(field, false);
+          return false;
+        }
+        this._setInputStatus(field, true);
+      }
+
+      // IBAN
+      if (field === 'iban' && val) {
+        if (!/^OM\d{21}$/.test(val.replace(/\s/g, ''))) {
+          this._showError(field, 'IBAN غير صحيح — يجب أن يبدأ بـ OM ويحتوي 23 خانة');
+          this._setInputStatus(field, false);
+          return false;
+        }
+        this._setInputStatus(field, true);
+      }
+
+      // السجل التجاري
+      if (field === 'commercialRegNo' && val) {
+        if (!/^\d{7,10}$/.test(val)) {
+          this._showError(field, 'السجل التجاري يجب أن يكون من 7 إلى 10 أرقام');
+          this._setInputStatus(field, false);
+          return false;
+        }
+        this._setInputStatus(field, true);
+      }
+
+      this._hideError(field);
+      return true;
+    },
+
+    _showError(field, msg) {
+      const errEl = document.getElementById(`err-${field}`);
+      const input = document.getElementById(`f-${field}`);
+      if (errEl) { errEl.style.display = 'flex'; errEl.querySelector('span:last-child').textContent = msg; }
+      if (input) input.classList.add('is-invalid');
+      this._errors[field] = msg;
+    },
+
+    _hideError(field) {
+      const errEl = document.getElementById(`err-${field}`);
+      const input = document.getElementById(`f-${field}`);
+      if (errEl) errEl.style.display = 'none';
+      if (input) input.classList.remove('is-invalid');
+      delete this._errors[field];
+    },
+
+    _setInputStatus(field, isValid) {
+      const el = document.getElementById(`status-${field}`);
+      if (!el) return;
+      el.style.display = 'block';
+      el.textContent = isValid ? 'check_circle' : 'cancel';
+      el.style.color = isValid ? 'var(--success)' : 'var(--danger)';
+    },
+
+    // ── حالة زر الإرسال ──────────────────────────────────
+    _setSubmitLoading(isLoading) {
+      const btn1 = document.getElementById('form-submit-btn-top');
+      const btn2 = document.getElementById('form-submit-btn-bottom');
+      const text = this._mode === 'edit' ? 'حفظ التعديلات' : 'حفظ المورد';
+
+      if (isLoading) {
+        if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span class="material-icons-round" style="animation:spin 1s linear infinite">sync</span> جارٍ الحفظ...'; }
+        if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span class="material-icons-round" style="animation:spin 1s linear infinite">sync</span> جارٍ الحفظ...'; }
+      } else {
+        if (btn1) { btn1.disabled = false; btn1.innerHTML = `<span class="material-icons-round">save</span> <span>${text}</span>`; }
+        if (btn2) { btn2.disabled = false; btn2.innerHTML = `<span class="material-icons-round">save</span> <span>${text}</span>`; }
+      }
+    },
+
+    // ── الإرسال ──────────────────────────────────────────
+    submit() {
+      // التحقق من جميع الحقول المطلوبة
+      let hasErrors = false;
+      this.REQUIRED_FIELDS.forEach(field => {
+        if (!this.validateField(field)) hasErrors = true;
+      });
+
+      if (hasErrors) {
+        APP.showToast('خطأ في البيانات', 'يرجى تصحيح الأخطاء المميّزة بالأحمر', 'error');
+        // التمرير لأول خطأ
+        const firstErr = document.querySelector('.is-invalid');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // تحضير البيانات للإرسال
+      const data = { ...this._formData };
+
+      // ضبط حقل VAT
+      const vatYes = document.getElementById('f-vat-yes');
+      data.vatRegistered = vatYes && vatYes.checked ? 'نعم' : 'لا';
+
+      // تغيير حالة الزر
+      this._setSubmitLoading(true);
+
+      const isEdit = this._mode === 'edit';
+
+      const runner = google.script.run
+        .withSuccessHandler((r) => {
+          this._setSubmitLoading(false);
+          if (r && r.success) {
+            sessionStorage.removeItem('vms_draft');
+            APP.showToast('تم بنجاح', r.message || 'تم حفظ المورد بنجاح', 'success');
+            setTimeout(() => APP.navigateTo('supplier-details', {
+              supplierId: r.supplierId || this._supplierId,
+            }), 1500);
+          } else {
+            APP.showToast('خطأ', r?.message || 'فشل الحفظ', 'error');
+          }
+        })
+        .withFailureHandler((err) => {
+          this._setSubmitLoading(false);
+          APP.showToast('خطأ', 'تعذّر الاتصال بالخادم: ' + (err.message || 'خطأ غير معروف'), 'error');
+          console.error('SupplierForm.submit error:', err);
+        });
+
+      if (isEdit) {
+        runner.updateSupplier(this._supplierId, data);
+      } else {
+        runner.addSupplier(data);
+      }
+    },
+
+    _setSubmitLoading(loading) {
+      ['form-submit-btn', 'form-submit-btn-bottom'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = loading;
+      });
+      ['form-submit-label', 'form-submit-label-2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = loading ? 'جارٍ الحفظ...' : (this._mode === 'edit' ? 'حفظ التعديلات' : 'حفظ المورد');
+      });
+    },
+
+    reset() {
+      if (!confirm('هل تريد إعادة تعيين النموذج؟ ستُفقد جميع البيانات المدخلة.')) return;
+      document.querySelectorAll('#form-sections input, #form-sections select, #form-sections textarea')
+        .forEach(el => { el.value = ''; el.classList.remove('is-invalid'); });
+      document.getElementById('f-vat-no').checked = true;
+      this._formData = {};
+      this._errors = {};
+      this._updatePreview();
+      this._updateCompletion();
+      this._resetSteps();
+      sessionStorage.removeItem('vms_draft');
+    },
+
+    _setPageTitle() {
+      const el = document.getElementById('form-page-title');
+      const label1 = document.getElementById('form-submit-label');
+      const label2 = document.getElementById('form-submit-label-2');
+      const isEdit = this._mode === 'edit';
+      if (el) el.innerHTML = isEdit
+        ? '<span class="material-icons-round" style="color:var(--warning);font-size:26px!important">edit</span> تعديل بيانات المورد'
+        : '<span class="material-icons-round" style="color:var(--primary-light);font-size:26px!important">person_add</span> إضافة مورد جديد';
+      if (label1) label1.textContent = isEdit ? 'حفظ التعديلات' : 'حفظ المورد';
+      if (label2) label2.textContent = isEdit ? 'حفظ التعديلات' : 'حفظ المورد';
+    },
+
+  };
+</script>

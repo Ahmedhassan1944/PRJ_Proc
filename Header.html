@@ -1,0 +1,552 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط الشريط العلوي
+   ═══════════════════════════════════════════ */
+
+/* زر تبديل القائمة الجانبية */
+.menu-toggle-btn {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border);
+  background: transparent; color: var(--text-secondary);
+  cursor: pointer; transition: all var(--transition-fast);
+  flex-shrink: 0; font-family: var(--font-main);
+}
+.menu-toggle-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+/* عنوان الصفحة */
+.header-page-info { display: flex; flex-direction: column; min-width: 0; }
+.header-page-title {
+  font-size: 15px; font-weight: 800; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.header-breadcrumb {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--text-muted); margin-top: 1px;
+}
+.header-breadcrumb .material-icons-round { font-size: 12px !important; }
+
+/* حقل البحث العام */
+.header-search-wrap {
+  flex: 1; max-width: 400px; position: relative;
+}
+.header-search-input {
+  width: 100%; padding: 9px 42px 9px 14px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 99px; color: var(--text-primary);
+  font-family: var(--font-main); font-size: 13px;
+  outline: none; transition: all var(--transition-fast);
+  direction: rtl;
+}
+.header-search-input:focus {
+  border-color: var(--primary-light); background: var(--bg-input-focus);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.header-search-input::placeholder { color: var(--text-muted); }
+.header-search-icon {
+  position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 18px !important; pointer-events: none;
+}
+.header-search-spinner {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  display: none;
+}
+.header-search-spinner.active { display: block; }
+.header-search-clear {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted);
+  cursor: pointer; padding: 4px; display: none;
+  border-radius: 50%; transition: all var(--transition-fast);
+  font-family: var(--font-main);
+}
+.header-search-clear:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.header-search-wrap.has-value .header-search-clear { display: flex; }
+
+/* Dropdown نتائج البحث */
+.search-dropdown {
+  position: absolute; top: calc(100% + 8px); right: 0; left: 0;
+  background: #0F172A; border: 1px solid var(--border);
+  border-radius: var(--border-radius); z-index: 500;
+  max-height: 320px; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  display: none;
+  animation: dropdownIn 0.2s ease;
+}
+.search-dropdown.active { display: block; }
+
+.search-dropdown-header {
+  padding: 10px 14px; font-size: 10px; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.search-result-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; cursor: pointer;
+  transition: background var(--transition-fast);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.search-result-item:hover { background: var(--bg-card-hover); }
+.search-result-item:last-child { border-bottom: none; }
+
+.search-result-avatar {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #fff;
+}
+.search-result-info { flex: 1; min-width: 0; }
+.search-result-name {
+  font-size: 12px; font-weight: 700; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.search-result-meta { font-size: 10px; color: var(--text-secondary); }
+.search-result-status {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  flex-shrink: 0;
+}
+
+.search-dropdown-empty {
+  padding: 20px; text-align: center;
+  color: var(--text-muted); font-size: 12px;
+}
+.search-dropdown-footer {
+  padding: 8px 14px; text-align: center; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text-accent); cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.search-dropdown-footer:hover { background: var(--bg-card-hover); }
+
+/* مؤشر الوقت والتاريخ */
+.header-datetime {
+  display: flex; flex-direction: column; align-items: flex-end;
+  cursor: default; user-select: none;
+}
+.header-time { font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+.header-date { font-size: 10px; color: var(--text-muted); }
+
+/* أزرار الشريط العلوي */
+.header-actions { display: flex; align-items: center; gap: 6px; }
+
+.header-btn {
+  width: 38px; height: 38px; border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-fast); position: relative;
+  font-family: var(--font-main);
+}
+.header-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); border-color: rgba(255,255,255,0.15); }
+
+/* نقطة تنبيه على الزر */
+.header-btn .alert-dot {
+  position: absolute; top: 6px; left: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger); border: 1.5px solid var(--bg-sidebar);
+  animation: alertDotPulse 2s ease infinite;
+  display: none;
+}
+.header-btn .alert-dot.active { display: block; }
+
+@keyframes alertDotPulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.2); opacity: 0.8; }
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* على الجوال: إخفاء بعض العناصر */
+@media (max-width: 768px) {
+  .header-datetime { display: none; }
+  .header-search-wrap { max-width: none; flex: 1; }
+  .header-page-info .header-breadcrumb { display: none; }
+}
+@media (max-width: 480px) {
+  .header-page-info { display: none; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- زر تبديل القائمة الجانبية                -->
+<!-- ══════════════════════════════════════════ -->
+<button id="menu-toggle" class="menu-toggle-btn" onclick="APP.toggleSidebar()" aria-label="فتح/إغلاق القائمة" title="القائمة">
+  <span class="material-icons-round" style="font-size:20px!important">menu</span>
+</button>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- عنوان الصفحة الحالية                     -->
+<!-- ══════════════════════════════════════════ -->
+<div class="header-page-info">
+  <div class="header-page-title" id="header-page-title">لوحة التحكم</div>
+  <div class="header-breadcrumb" id="header-breadcrumb">
+    <span class="material-icons-round">home</span>
+    <span>الرئيسية</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- حقل البحث العام                          -->
+<!-- ══════════════════════════════════════════ -->
+<div class="header-search-wrap" id="header-search-wrap">
+  <span class="material-icons-round header-search-icon">search</span>
+
+  <input
+    type="text"
+    id="header-search-input"
+    class="header-search-input"
+    placeholder="ابحث عن مورد، رقم سجل، IBAN..."
+    autocomplete="off"
+    aria-label="البحث في الموردين"
+  >
+
+  <!-- مؤشر التحميل -->
+  <div class="header-search-spinner" id="header-search-spinner">
+    <div class="spinner spinner--sm"></div>
+  </div>
+
+  <!-- زر مسح البحث -->
+  <button class="header-search-clear" id="header-search-clear" onclick="HEADER.clearSearch()" aria-label="مسح البحث">
+    <span class="material-icons-round" style="font-size:16px!important">close</span>
+  </button>
+
+  <!-- Dropdown نتائج البحث -->
+  <div class="search-dropdown" id="search-dropdown" role="listbox" aria-label="نتائج البحث">
+    <div class="search-dropdown-header">نتائج البحث</div>
+    <div id="search-results-list"></div>
+    <div class="search-dropdown-footer" id="search-dropdown-footer" onclick="HEADER.viewAllResults()" style="display:none">
+      عرض جميع النتائج ←
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- أزرار الإجراءات السريعة                  -->
+<!-- ══════════════════════════════════════════ -->
+<div class="header-actions">
+
+  <!-- زر تحديث البيانات -->
+  <button
+    id="header-refresh-btn"
+    class="header-btn"
+    onclick="APP.refreshCurrentPage()"
+    title="تحديث البيانات"
+    aria-label="تحديث البيانات"
+  >
+    <span class="material-icons-round" style="font-size:20px!important" id="refresh-icon">refresh</span>
+  </button>
+
+  <!-- زر التنبيهات -->
+  <button
+    id="header-alerts-btn"
+    class="header-btn"
+    onclick="APP.navigateTo('alerts')"
+    title="مركز التنبيهات"
+    aria-label="التنبيهات"
+  >
+    <span class="material-icons-round" style="font-size:20px!important">notifications</span>
+    <span class="alert-dot" id="header-alert-dot"></span>
+  </button>
+
+  <!-- زر إضافة مورد (إجراء سريع) -->
+  <button
+    class="btn btn-primary btn-sm"
+    onclick="APP.navigateTo('supplier-form', {mode:'add'})"
+    title="إضافة مورد جديد"
+    aria-label="إضافة مورد جديد"
+  >
+    <span class="material-icons-round">add</span>
+    <span class="d-none-sm">مورد جديد</span>
+  </button>
+
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- مؤشر الوقت والتاريخ                      -->
+<!-- ══════════════════════════════════════════ -->
+<div class="header-datetime" id="header-datetime" title="التاريخ والوقت الحاليان">
+  <div class="header-time" id="header-time">00:00</div>
+  <div class="header-date" id="header-date">—</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق الشريط العلوي
+// ══════════════════════════════════════════════
+const HEADER = {
+
+  _searchTimer:    null,
+  _searchResults:  [],
+  _currentQuery:   '',
+
+  /**
+   * تهيئة الشريط العلوي — تُستدعى من APP.init()
+   */
+  init() {
+    this._initSearch();
+    this._startClock();
+    this._initScrollListener();
+  },
+
+  // ── ساعة حية ─────────────────────────────────────────
+  _startClock() {
+    const timeEl = document.getElementById('header-time');
+    const dateEl = document.getElementById('header-date');
+
+    const update = () => {
+      const now     = new Date();
+      const hours   = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+
+      if (timeEl) timeEl.textContent = `${hours}:${minutes}`;
+
+      if (dateEl) {
+        const days   = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+        const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+        dateEl.textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+      }
+    };
+
+    update(); // تشغيل فوري
+    setInterval(update, 30000); // تحديث كل 30 ثانية
+  },
+
+  // ── البحث العام ──────────────────────────────────────
+  _initSearch() {
+    const input   = document.getElementById('header-search-input');
+    const wrap    = document.getElementById('header-search-wrap');
+    const dropdown= document.getElementById('search-dropdown');
+    if (!input) return;
+
+    // الكتابة في حقل البحث
+    input.addEventListener('input', (e) => {
+      const query = e.target.value.trim();
+      this._currentQuery = query;
+      wrap.classList.toggle('has-value', query.length > 0);
+
+      clearTimeout(this._searchTimer);
+
+      if (query.length < 2) {
+        this._hideDropdown();
+        return;
+      }
+
+      // مؤشر التحميل
+      this._showSearchSpinner(true);
+
+      // تأخير 400ms قبل الإرسال (Debounce)
+      this._searchTimer = setTimeout(() => {
+        this._performSearch(query);
+      }, 400);
+    });
+
+    // فتح القائمة عند التركيز
+    input.addEventListener('focus', () => {
+      if (this._currentQuery.length >= 2 && this._searchResults.length > 0) {
+        this._showDropdown();
+      }
+    });
+
+    // التنقل بالأسهم في نتائج البحث
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { this._hideDropdown(); input.blur(); }
+      if (e.key === 'Enter' && this._currentQuery.length >= 2) {
+        this._hideDropdown();
+        APP.navigateTo('suppliers', { search: this._currentQuery });
+      }
+    });
+
+    // إغلاق عند النقر خارج
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) this._hideDropdown();
+    });
+  },
+
+  /**
+   * تنفيذ البحث العام عبر الخادم
+   * @param {string} query
+   */
+  _performSearch(query) {
+    google.script.run
+      .withSuccessHandler((result) => {
+        this._showSearchSpinner(false);
+        if (result && result.success) {
+          this._searchResults = result.results || [];
+          this._renderSearchResults(this._searchResults, query, result.total);
+        } else {
+          this._renderEmptyResults(query);
+        }
+      })
+      .withFailureHandler(() => {
+        this._showSearchSpinner(false);
+        this._renderEmptyResults(query);
+      })
+      .handleRequest({ action: 'globalSearch', query });
+  },
+
+  /**
+   * رسم نتائج البحث في القائمة المنسدلة
+   */
+  _renderSearchResults(results, query, total) {
+    const list   = document.getElementById('search-results-list');
+    const footer = document.getElementById('search-dropdown-footer');
+    if (!list) return;
+
+    if (results.length === 0) {
+      this._renderEmptyResults(query);
+      return;
+    }
+
+    // عرض أول 5 نتائج فقط
+    const display = results.slice(0, 5);
+    const statusColors = {
+      'نشط':             { bg:'#DCFCE7', color:'#16A34A' },
+      'موقوف':           { bg:'#FEE2E2', color:'#DC2626' },
+      'تحت المراجعة':   { bg:'#FEF3C7', color:'#D97706' },
+      'مستندات منتهية': { bg:'#EDE9FE', color:'#7C3AED' },
+    };
+
+    list.innerHTML = display.map(r => {
+      const sc      = statusColors[r.status] || { bg:'#F3F4F6', color:'#6B7280' };
+      const initial = r.supplierName ? r.supplierName.charAt(0) : '؟';
+      const hl      = (text) => text ? String(text).replace(
+        new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'),
+        '<mark style="background:rgba(59,130,246,0.3);color:#60A5FA;border-radius:2px;padding:0 1px">$1</mark>'
+      ) : '';
+
+      return `
+        <div class="search-result-item" onclick="HEADER.openResult('${r.supplierId}')" role="option">
+          <div class="search-result-avatar">${initial}</div>
+          <div class="search-result-info">
+            <div class="search-result-name">${hl(r.supplierName)}</div>
+            <div class="search-result-meta">
+              ${r.region ? r.region + ' — ' : ''}${hl(r.commercialRegNo || r.supplierId)}
+            </div>
+          </div>
+          <div class="search-result-status" style="background:${sc.bg};color:${sc.color}">
+            ${r.status || '—'}
+          </div>
+        </div>`;
+    }).join('');
+
+    // رابط "عرض الكل"
+    if (footer) {
+      footer.style.display = total > 5 ? 'block' : 'none';
+      footer.textContent   = total > 5 ? `عرض جميع النتائج (${total}) ←` : '';
+    }
+
+    this._showDropdown();
+  },
+
+  _renderEmptyResults(query) {
+    const list = document.getElementById('search-results-list');
+    const footer = document.getElementById('search-dropdown-footer');
+    if (list) list.innerHTML = `
+      <div class="search-dropdown-empty">
+        <span class="material-icons-round" style="font-size:28px;color:var(--text-muted);display:block;margin-bottom:8px">search_off</span>
+        لا توجد نتائج لـ "<strong>${query}</strong>"
+      </div>`;
+    if (footer) footer.style.display = 'none';
+    this._showDropdown();
+  },
+
+  openResult(supplierId) {
+    this._hideDropdown();
+    this.clearSearch();
+    APP.navigateTo('supplier-details', { supplierId });
+  },
+
+  viewAllResults() {
+    this._hideDropdown();
+    APP.navigateTo('suppliers', { search: this._currentQuery });
+    this.clearSearch();
+  },
+
+  clearSearch() {
+    const input = document.getElementById('header-search-input');
+    const wrap  = document.getElementById('header-search-wrap');
+    if (input) input.value = '';
+    if (wrap)  wrap.classList.remove('has-value');
+    this._currentQuery = '';
+    this._searchResults = [];
+    this._hideDropdown();
+  },
+
+  _showDropdown()  { document.getElementById('search-dropdown')?.classList.add('active'); },
+  _hideDropdown()  { document.getElementById('search-dropdown')?.classList.remove('active'); },
+  _showSearchSpinner(show) {
+    const s = document.getElementById('header-search-spinner');
+    if (s) s.classList.toggle('active', show);
+  },
+
+  // ── تحديث عنوان الصفحة ───────────────────────────────
+  /**
+   * تحديث عنوان الصفحة والـ Breadcrumb
+   * @param {string} page - معرّف الصفحة
+   * @param {string} [subtitle] - عنوان فرعي اختياري (مثلاً اسم المورد)
+   */
+  setPageTitle(page, subtitle) {
+    const pages = {
+      'dashboard':        { title: 'لوحة التحكم',          icon: 'dashboard' },
+      'suppliers':        { title: 'الموردون',              icon: 'groups' },
+      'supplier-form':    { title: subtitle || 'إضافة مورد',icon: 'person_add' },
+      'supplier-details': { title: subtitle || 'تفاصيل المورد', icon: 'person' },
+      'alerts':           { title: 'مركز التنبيهات',       icon: 'notifications_active' },
+      'reports':          { title: 'التقارير',              icon: 'bar_chart' },
+      'settings':         { title: 'الإعدادات',             icon: 'settings' },
+    };
+
+    const info = pages[page] || { title: page, icon: 'circle' };
+    const titleEl = document.getElementById('header-page-title');
+    const crumbEl = document.getElementById('header-breadcrumb');
+
+    if (titleEl) titleEl.textContent = info.title;
+    if (crumbEl) {
+      crumbEl.innerHTML = `
+        <span class="material-icons-round">home</span>
+        <span>الرئيسية</span>
+        ${page !== 'dashboard' ? `
+          <span class="material-icons-round">chevron_left</span>
+          <span>${info.title}</span>
+        ` : ''}`;
+    }
+
+    // تحديث عنوان تبويب المتصفح
+    document.title = `${info.title} | ${APP_CONFIG.appName}`;
+  },
+
+  // ── نقطة التنبيه الحمراء ──────────────────────────────
+  setAlertDot(hasAlerts) {
+    const dot = document.getElementById('header-alert-dot');
+    if (dot) dot.classList.toggle('active', hasAlerts);
+  },
+
+  // ── أنيميشن زر التحديث ───────────────────────────────
+  startRefreshAnimation() {
+    const icon = document.getElementById('refresh-icon');
+    if (icon) {
+      icon.style.animation = 'spin 0.7s linear infinite';
+      icon.style.display = 'inline-block';
+    }
+  },
+  stopRefreshAnimation() {
+    const icon = document.getElementById('refresh-icon');
+    if (icon) icon.style.animation = '';
+  },
+
+  // ── ظل الشريط عند التمرير ────────────────────────────
+  _initScrollListener() {
+    const header = document.getElementById('top-header');
+    const content = document.getElementById('page-content');
+    if (!header || !content) return;
+
+    content.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', content.scrollTop > 10);
+    }, { passive: true });
+  },
+
+};
+</script>

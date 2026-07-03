@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="description" content="نظام إدارة الموردين ومتابعة صلاحية الوثائق - <?= appName ?>">
+  <meta name="theme-color" content="#1E40AF">
+  <title><?= appName ?> | <?= companyName ?></title>
+
+  <!-- Google Fonts: Noto Sans Arabic + Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+  <!-- Google Charts -->
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+
+  <!-- ملف الأنماط الرئيسي -->
+  <?!= include('Styles') ?>
+
+  <!-- متغيرات النظام (تُمرَّر من الخادم) -->
+  <script>
+    const APP_CONFIG = {
+      appName:     '<?= appName ?>',
+      appVersion:  '<?= appVersion ?>',
+      companyName: '<?= companyName ?>',
+      currentUser: <?!= JSON.stringify(currentUser) ?>,
+      currentYear: <?= currentYear ?>,
+      currentPage: '<?= currentPage ?>',
+      regions: <?!= regions ?>,
+      specialtyCategories: <?!= specialtyCategories ?>,
+      specialties: <?!= specialtyTypes ?>
+    };
+  </script>
+</head>
+
+<body class="app-body" id="app-body">
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- شاشة التحميل الأولي (Splash Screen)       -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo">
+        <span class="material-icons-round splash-icon">inventory_2</span>
+      </div>
+      <h1 class="splash-title"><?= appName ?></h1>
+      <p class="splash-subtitle"><?= companyName ?></p>
+      <div class="splash-loader">
+        <div class="splash-bar"></div>
+      </div>
+      <p class="splash-version">الإصدار <?= appVersion ?></p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- شريط التقدم العلوي (NProgress style)      -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="page-progress" class="page-progress">
+    <div id="page-progress-bar" class="page-progress-bar"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- الغطاء الشفاف للقائمة الجانبية (Overlay) -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="sidebar-overlay" class="sidebar-overlay" onclick="APP.closeSidebar()"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- هيكل التطبيق الرئيسي                     -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="app-wrapper" class="app-wrapper" style="display:none;">
+
+    <!-- ── القائمة الجانبية ──────────────────── -->
+    <aside id="sidebar" class="sidebar" role="navigation" aria-label="القائمة الرئيسية">
+      <?!= include('Sidebar') ?>
+    </aside>
+
+    <!-- ── المحتوى الرئيسي ──────────────────── -->
+    <div class="main-container">
+
+      <!-- الشريط العلوي -->
+      <header id="top-header" class="top-header" role="banner">
+        <?!= include('Header') ?>
+      </header>
+
+      <!-- محتوى الصفحة (يتغير ديناميكياً) -->
+      <main id="page-content" class="page-content" role="main">
+
+        <!-- صفحة لوحة التحكم (محملة افتراضياً) -->
+        <section id="page-dashboard" class="page-section active-page" data-page="dashboard">
+          <?!= include('Dashboard') ?>
+        </section>
+
+        <!-- صفحة الموردين -->
+        <section id="page-suppliers" class="page-section" data-page="suppliers">
+          <?!= include('Suppliers') ?>
+        </section>
+
+        <!-- صفحة إضافة/تعديل مورد -->
+        <section id="page-supplier-form" class="page-section" data-page="supplier-form">
+          <?!= include('SupplierForm') ?>
+        </section>
+
+        <!-- صفحة تفاصيل المورد -->
+        <section id="page-supplier-details" class="page-section" data-page="supplier-details">
+          <?!= include('SupplierDetails') ?>
+        </section>
+
+        <!-- صفحة التنبيهات -->
+        <section id="page-alerts" class="page-section" data-page="alerts">
+          <?!= include('Alerts') ?>
+        </section>
+
+        <!-- صفحة التقارير -->
+        <section id="page-reports" class="page-section" data-page="reports">
+          <?!= include('Reports') ?>
+        </section>
+
+        <!-- صفحة الإعدادات -->
+        <section id="page-settings" class="page-section" data-page="settings">
+          <?!= include('Settings') ?>
+        </section>
+
+      </main>
+
+      <!-- التذييل -->
+      <footer id="app-footer" class="app-footer" role="contentinfo">
+        <?!= include('Footer') ?>
+      </footer>
+
+    </div><!-- /.main-container -->
+  </div><!-- /#app-wrapper -->
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- مكونات مشتركة (Modals + Toasts + Loading) -->
+  <!-- ══════════════════════════════════════════ -->
+
+  <!-- حاوية إشعارات Toast -->
+  <div id="toast-container" class="toast-container" role="alert" aria-live="polite">
+  </div>
+
+  <!-- نافذة تأكيد الحذف -->
+  <div id="delete-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-card--danger">
+      <div class="modal-header">
+        <span class="material-icons-round modal-header-icon modal-header-icon--danger">delete_forever</span>
+        <h3 id="delete-modal-title" class="modal-title">تأكيد الحذف</h3>
+      </div>
+      <div class="modal-body">
+        <p id="delete-modal-message" class="modal-message">هل أنت متأكد من حذف هذا المورد؟</p>
+        <p class="modal-warning">
+          <span class="material-icons-round">warning</span>
+          هذا الإجراء لا يمكن التراجع عنه
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="delete-modal-cancel" class="btn btn-ghost" onclick="APP.closeModal('delete-modal')">
+          <span class="material-icons-round">close</span>
+          إلغاء
+        </button>
+        <button id="delete-modal-confirm" class="btn btn-danger" onclick="APP.confirmDelete()">
+          <span class="material-icons-round">delete</span>
+          حذف نهائياً
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تجديد الوثيقة -->
+  <div id="renew-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="renew-modal-title">
+    <div class="modal-card modal-card--primary">
+      <div class="modal-header">
+        <span class="material-icons-round modal-header-icon">autorenew</span>
+        <h3 id="renew-modal-title" class="modal-title">تجديد الوثيقة</h3>
+      </div>
+      <div class="modal-body">
+        <p id="renew-modal-supplier" class="modal-subtitle"></p>
+        <p id="renew-modal-doctype" class="modal-doc-type"></p>
+        <div class="form-group mt-3">
+          <label class="form-label" for="renew-expiry-date">
+            <span class="material-icons-round">event</span>
+            تاريخ الانتهاء الجديد <span class="required-star">*</span>
+          </label>
+          <input
+            type="date"
+            id="renew-expiry-date"
+            class="form-control"
+            required
+            aria-required="true"
+          >
+          <span class="form-hint">يجب أن يكون التاريخ في المستقبل</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="APP.closeModal('renew-modal')">
+          <span class="material-icons-round">close</span>
+          إلغاء
+        </button>
+        <button id="renew-modal-confirm" class="btn btn-primary" onclick="APP.confirmRenew()">
+          <span class="material-icons-round">autorenew</span>
+          تجديد الوثيقة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تغيير الحالة -->
+  <div id="status-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="status-modal-title">
+    <div class="modal-card modal-card--primary">
+      <div class="modal-header">
+        <span class="material-icons-round modal-header-icon">swap_horiz</span>
+        <h3 id="status-modal-title" class="modal-title">تغيير حالة المورد</h3>
+      </div>
+      <div class="modal-body">
+        <p id="status-modal-supplier" class="modal-subtitle"></p>
+        <div class="status-options-grid" id="status-options-grid">
+          <!-- تُولَّد ديناميكياً من JavaScript -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="APP.closeModal('status-modal')">
+          <span class="material-icons-round">close</span>
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الصورة / المعاينة العامة -->
+  <div id="preview-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <h3 id="preview-modal-title" class="modal-title">معاينة</h3>
+        <button class="btn-icon modal-close-btn" onclick="APP.closeModal('preview-modal')" aria-label="إغلاق">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="modal-body" id="preview-modal-body">
+        <!-- المحتوى الديناميكي -->
+      </div>
+    </div>
+  </div>
+
+  <!-- مؤشر تحميل عام (Spinner فوق كل شيء) -->
+  <div id="global-loader" class="global-loader" role="status" aria-label="جارٍ التحميل">
+    <div class="global-loader-card">
+      <div class="spinner spinner--lg"></div>
+      <p id="global-loader-text" class="global-loader-text">جارٍ التحميل...</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- ملفات JavaScript (بالترتيب الصحيح)       -->
+  <!-- ══════════════════════════════════════════ -->
+  <?!= include('Scripts') ?>
+
+  <!-- سكريبت التهيئة الأولى للتطبيق -->
+  <script>
+    // تشغيل التطبيق بعد تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', function () {
+      APP.init(APP_CONFIG);
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,803 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط مركز التنبيهات
+   ═══════════════════════════════════════════ */
+
+/* بطاقات الإحصاء السريع */
+.alert-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.alert-stat-card {
+  padding: 16px; border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-card); cursor: pointer;
+  transition: all var(--transition); position: relative; overflow: hidden;
+}
+.alert-stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.alert-stat-card.active { border-color: var(--card-color); box-shadow: 0 0 0 2px var(--card-color); }
+.alert-stat-card::before {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 4px;
+  background: var(--card-color);
+}
+.asc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.asc-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--card-rgb),0.15);
+}
+.asc-icon .material-icons-round { font-size: 18px !important; color: var(--card-color); }
+.asc-number {
+  font-size: 30px; font-weight: 900; color: var(--card-color);
+  line-height: 1; margin-bottom: 2px;
+}
+.asc-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+.asc-sublabel { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+/* شريط الفلاتر */
+.alerts-filter-strip {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 16px; align-items: center;
+}
+.alert-filter-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+  transition: all var(--transition-fast); user-select: none;
+}
+.alert-filter-chip:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.alert-filter-chip.active { color: #fff; border-color: transparent; }
+.alert-filter-chip .chip-count {
+  font-size: 10px; font-weight: 800; padding: 0px 5px;
+  border-radius: 99px; background: rgba(255,255,255,0.2);
+  min-width: 18px; text-align: center;
+}
+
+/* شبكة التخطيط الرئيسية */
+.alerts-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+/* قائمة بطاقات التنبيهات */
+.alerts-list { display: flex; flex-direction: column; gap: 10px; }
+
+.alert-card {
+  background: var(--bg-card); border: 1px solid var(--border-card);
+  border-radius: var(--border-radius); padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+  transition: all var(--transition-fast);
+  border-right: 4px solid var(--alert-border, var(--border));
+  cursor: pointer;
+}
+.alert-card:hover {
+  background: var(--bg-card-hover);
+  transform: translateX(-3px);
+  box-shadow: var(--shadow-sm);
+}
+
+.alert-card-icon-wrap {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.alert-card-icon-wrap .material-icons-round { font-size: 20px !important; }
+
+.alert-card-main { flex: 1; min-width: 0; }
+.alert-card-name {
+  font-size: 13px; font-weight: 700; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.alert-card-doc-type { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+.alert-card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+.alert-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.alert-days-chip {
+  padding: 4px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+
+/* تقويم مصغّر */
+.mini-calendar { }
+.cal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cal-nav-btn {
+  width: 28px; height: 28px; border-radius: 6px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-fast); font-family: var(--font-main);
+}
+.cal-nav-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.cal-month-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+.mini-cal-grid {
+  display: grid; grid-template-columns: repeat(7,1fr); gap: 2px;
+}
+.mini-cal-header {
+  text-align: center; font-size: 9px; font-weight: 700;
+  color: var(--text-muted); padding: 4px 0; text-transform: uppercase;
+}
+.mini-cal-day {
+  text-align: center; font-size: 11px; padding: 5px 2px;
+  border-radius: 6px; cursor: default; position: relative;
+  transition: background var(--transition-fast);
+}
+.mini-cal-day.other-month { color: var(--text-muted); opacity: 0.3; }
+.mini-cal-day.today {
+  background: var(--primary); color: #fff; font-weight: 800; border-radius: 50%;
+}
+.mini-cal-day.has-event { cursor: pointer; }
+.mini-cal-day.has-event:hover { background: var(--bg-card-hover); }
+.event-dot {
+  position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%;
+}
+
+/* قائمة أحداث التقويم */
+.cal-events-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.cal-event-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: var(--border-radius-sm);
+  font-size: 11px; cursor: pointer; transition: background var(--transition-fast);
+}
+.cal-event-item:hover { background: var(--bg-card-hover); }
+.cal-event-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cal-event-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-event-date { color: var(--text-muted); flex-shrink: 0; }
+
+/* إرسال تنبيه بريدي */
+.email-alert-card {
+  background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2);
+  border-radius: var(--border-radius-lg); padding: 16px; margin-top: 14px;
+}
+.email-alert-header { font-size: 12px; font-weight: 700; color: #A78BFA; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.email-alert-header .material-icons-round { font-size: 15px !important; }
+
+/* حالة فارغة */
+.alerts-empty {
+  text-align: center; padding: 48px 20px; color: var(--text-muted);
+}
+.alerts-empty .material-icons-round { font-size: 56px !important; display: block; margin-bottom: 12px; opacity: 0.3; }
+
+@media (max-width: 1024px) {
+  .alerts-main-grid { grid-template-columns: 1fr; }
+  .alert-stat-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 480px) {
+  .alert-stat-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- رأس الصفحة                               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-page-header">
+  <h2 style="font-size:var(--font-size-xl);font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px">
+    <span class="material-icons-round" style="color:var(--danger);font-size:26px!important">notifications_active</span>
+    مركز التنبيهات
+  </h2>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="ALERTS.sendEmailReport()">
+      <span class="material-icons-round">email</span> إرسال تقرير بريدي
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="ALERTS.load(true)">
+      <span class="material-icons-round">refresh</span> تحديث
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- بطاقات الإحصاء السريع الأربع             -->
+<!-- ══════════════════════════════════════════ -->
+<div class="alert-stat-grid">
+
+  <div class="alert-stat-card" id="asc-expired"
+    style="--card-color:#EF4444;--card-rgb:239,68,68;background:rgba(239,68,68,0.05)"
+    onclick="ALERTS.quickFilter('expired')">
+    <div class="asc-header">
+      <div class="asc-icon"><span class="material-icons-round">dangerous</span></div>
+      <span style="font-size:9px;font-weight:700;color:#EF4444;background:rgba(239,68,68,0.15);padding:2px 6px;border-radius:99px">منتهية</span>
+    </div>
+    <div class="asc-number" id="asc-expired-n">—</div>
+    <div class="asc-label">وثائق منتهية الصلاحية</div>
+    <div class="asc-sublabel">تحتاج إجراءً فورياً</div>
+  </div>
+
+  <div class="alert-stat-card" id="asc-critical"
+    style="--card-color:#F97316;--card-rgb:249,115,22;background:rgba(249,115,22,0.05)"
+    onclick="ALERTS.quickFilter('critical')">
+    <div class="asc-header">
+      <div class="asc-icon"><span class="material-icons-round">warning</span></div>
+      <span style="font-size:9px;font-weight:700;color:#F97316;background:rgba(249,115,22,0.15);padding:2px 6px;border-radius:99px">حرجة</span>
+    </div>
+    <div class="asc-number" id="asc-critical-n">—</div>
+    <div class="asc-label">تنتهي خلال 7 أيام</div>
+    <div class="asc-sublabel">اتخذ إجراءً قريباً</div>
+  </div>
+
+  <div class="alert-stat-card" id="asc-warning"
+    style="--card-color:#F59E0B;--card-rgb:245,158,11;background:rgba(245,158,11,0.05)"
+    onclick="ALERTS.quickFilter('warning')">
+    <div class="asc-header">
+      <div class="asc-icon"><span class="material-icons-round">schedule</span></div>
+      <span style="font-size:9px;font-weight:700;color:#F59E0B;background:rgba(245,158,11,0.15);padding:2px 6px;border-radius:99px">عاجلة</span>
+    </div>
+    <div class="asc-number" id="asc-warning-n">—</div>
+    <div class="asc-label">تنتهي خلال 30 يوم</div>
+    <div class="asc-sublabel">خطط للتجديد مسبقاً</div>
+  </div>
+
+  <div class="alert-stat-card" id="asc-safe"
+    style="--card-color:#22C55E;--card-rgb:34,197,94;background:rgba(34,197,94,0.05)"
+    onclick="ALERTS.quickFilter('all')">
+    <div class="asc-header">
+      <div class="asc-icon"><span class="material-icons-round">check_circle</span></div>
+      <span style="font-size:9px;font-weight:700;color:#22C55E;background:rgba(34,197,94,0.15);padding:2px 6px;border-radius:99px">آمنة</span>
+    </div>
+    <div class="asc-number" id="asc-safe-n">—</div>
+    <div class="asc-label">وثائق سارية المفعول</div>
+    <div class="asc-sublabel">أكثر من 30 يوماً متبقياً</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- شريط الفلاتر                             -->
+<!-- ══════════════════════════════════════════ -->
+<div class="alerts-filter-strip">
+
+  <div class="alert-filter-chip active" id="chip-all"
+    style="--chip-bg:var(--primary)" onclick="ALERTS.quickFilter('all')">
+    <span class="material-icons-round" style="font-size:14px!important">all_inclusive</span>
+    الكل
+    <span class="chip-count" id="chip-all-n">—</span>
+  </div>
+
+  <div class="alert-filter-chip" id="chip-expired"
+    onclick="ALERTS.quickFilter('expired')">
+    <span class="material-icons-round" style="font-size:14px!important;color:var(--danger)">dangerous</span>
+    منتهية
+    <span class="chip-count" id="chip-expired-n">—</span>
+  </div>
+
+  <div class="alert-filter-chip" id="chip-critical"
+    onclick="ALERTS.quickFilter('critical')">
+    <span class="material-icons-round" style="font-size:14px!important;color:var(--critical)">warning</span>
+    خلال 7 أيام
+    <span class="chip-count" id="chip-critical-n">—</span>
+  </div>
+
+  <div class="alert-filter-chip" id="chip-warning"
+    onclick="ALERTS.quickFilter('warning')">
+    <span class="material-icons-round" style="font-size:14px!important;color:var(--warning)">schedule</span>
+    خلال 30 يوم
+    <span class="chip-count" id="chip-warning-n">—</span>
+  </div>
+
+  <div class="alert-filter-chip" id="chip-commercialReg"
+    onclick="ALERTS.quickFilter('commercialReg')">
+    <span class="material-icons-round" style="font-size:14px!important">business</span>
+    السجل التجاري
+  </div>
+
+  <div class="alert-filter-chip" id="chip-taxCard"
+    onclick="ALERTS.quickFilter('taxCard')">
+    <span class="material-icons-round" style="font-size:14px!important">receipt_long</span>
+    البطاقة الضريبية
+  </div>
+
+  <div style="margin-right:auto">
+    <select id="alerts-region-filter" class="form-control form-select"
+      style="width:auto;font-size:12px;padding:6px 32px 6px 10px"
+      onchange="ALERTS.applyRegionFilter(this.value)">
+      <option value="الكل">كل المناطق</option>
+    </select>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- الشبكة الرئيسية                          -->
+<!-- ══════════════════════════════════════════ -->
+<div class="alerts-main-grid">
+
+  <!-- ── قائمة التنبيهات ──────────────────── -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700;color:var(--text-primary)">
+        قائمة التنبيهات
+        <span style="font-size:12px;color:var(--text-muted);font-weight:400" id="alerts-showing-label"></span>
+      </div>
+      <select id="alerts-sort" class="form-control form-select" style="width:auto;font-size:12px;padding:6px 32px 6px 10px"
+        onchange="ALERTS.applySortChange(this.value)">
+        <option value="days_asc">الأكثر إلحاحاً أولاً</option>
+        <option value="days_desc">الأبعد انتهاءً أولاً</option>
+        <option value="name_asc">الاسم (أ-ي)</option>
+        <option value="region">المنطقة</option>
+      </select>
+    </div>
+
+    <div class="alerts-list" id="alerts-list">
+      <!-- Skeleton -->
+      <div class="skeleton" style="height:88px;border-radius:12px"></div>
+      <div class="skeleton" style="height:88px;border-radius:12px;opacity:0.7"></div>
+      <div class="skeleton" style="height:88px;border-radius:12px;opacity:0.4"></div>
+    </div>
+
+    <!-- ترقيم صفحات التنبيهات -->
+    <div class="pagination" id="alerts-pagination" style="margin-top:12px;display:none">
+      <div class="pagination-info" id="alerts-page-info"></div>
+      <div class="pagination-controls" id="alerts-page-controls"></div>
+    </div>
+  </div>
+
+  <!-- ── العمود الأيمن ───────────────────── -->
+  <div>
+
+    <!-- التقويم الشهري المصغّر -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="material-icons-round">calendar_month</span>
+          التقويم الشهري
+        </div>
+      </div>
+      <div class="card-body" style="padding:14px">
+        <div class="mini-calendar">
+          <div class="cal-nav">
+            <button class="cal-nav-btn" onclick="ALERTS.changeMonth(-1)" aria-label="الشهر السابق">
+              <span class="material-icons-round" style="font-size:16px!important">chevron_right</span>
+            </button>
+            <div class="cal-month-label" id="cal-month-label">—</div>
+            <button class="cal-nav-btn" onclick="ALERTS.changeMonth(1)" aria-label="الشهر التالي">
+              <span class="material-icons-round" style="font-size:16px!important">chevron_left</span>
+            </button>
+          </div>
+
+          <div class="mini-cal-grid" id="mini-cal-grid">
+            <!-- رأس الأيام -->
+            <div class="mini-cal-header">أح</div>
+            <div class="mini-cal-header">إث</div>
+            <div class="mini-cal-header">ثل</div>
+            <div class="mini-cal-header">أر</div>
+            <div class="mini-cal-header">خم</div>
+            <div class="mini-cal-header">جم</div>
+            <div class="mini-cal-header">سب</div>
+            <!-- الأيام تُولَّد ديناميكياً -->
+          </div>
+
+          <!-- قائمة أحداث الشهر -->
+          <div class="cal-events-list" id="cal-events-list">
+            <div style="font-size:11px;color:var(--text-muted);text-align:center;padding:12px">
+              انقر على يوم لعرض الوثائق المنتهية
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- إرسال تقرير بريدي -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="material-icons-round">email</span>
+          إرسال تقرير بريدي
+        </div>
+      </div>
+      <div class="card-body">
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6">
+          إرسال تقرير فوري بجميع التنبيهات الحالية إلى البريد الإلكتروني المحدد في الإعدادات.
+        </p>
+
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label" style="font-size:11px" for="email-recipient">
+            <span class="material-icons-round">alternate_email</span> إرسال إلى
+          </label>
+          <input type="email" id="email-recipient" class="form-control"
+            style="font-size:12px" placeholder="example@company.com" dir="ltr">
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label" style="font-size:11px">
+            <span class="material-icons-round">tune</span> تضمين
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px">
+              <input type="checkbox" id="email-inc-expired" checked style="cursor:pointer">
+              الوثائق المنتهية
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px">
+              <input type="checkbox" id="email-inc-critical" checked style="cursor:pointer">
+              الوثائق الحرجة (7 أيام)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px">
+              <input type="checkbox" id="email-inc-warning" style="cursor:pointer">
+              التنبيهات العاجلة (30 يوم)
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-100" onclick="ALERTS.sendEmailReport()">
+          <span class="material-icons-round">send</span>
+          إرسال التقرير الآن
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /.dash-right -->
+
+</div><!-- /.alerts-main-grid -->
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق مركز التنبيهات
+// ══════════════════════════════════════════════
+const ALERTS = {
+
+  _allAlerts:   [],
+  _filtered:    [],
+  _activeFilter:'all',
+  _sortBy:      'days_asc',
+  _regionFilter:'الكل',
+  _page:        1,
+  _pageSize:    12,
+  _calYear:     new Date().getFullYear(),
+  _calMonth:    new Date().getMonth(),
+  _calEvents:   [],
+
+  /**
+   * تحميل بيانات التنبيهات من الخادم
+   */
+  load(forceRefresh) {
+    if (!forceRefresh && this._allAlerts.length > 0) {
+      this._applyFilter();
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        if (r && r.success) {
+          this._allAlerts = r.alerts   || [];
+          this._calEvents = r.calendar || [];
+          this._renderStats(r.stats   || {});
+          this._populateRegionFilter(r.regions || []);
+          this._applyFilter();
+          this._drawCalendar();
+        } else {
+          APP.showToast('خطأ', 'فشل تحميل التنبيهات', 'error');
+        }
+      })
+      .withFailureHandler(() => APP.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error'))
+      .handleRequest({ action: 'getAlerts' });
+  },
+
+  // ── إحصاءات سريعة ────────────────────────────────────
+  _renderStats(stats) {
+    const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+    set('asc-expired-n',  stats.expired  || 0);
+    set('asc-critical-n', stats.critical || 0);
+    set('asc-warning-n',  stats.warning  || 0);
+    set('asc-safe-n',     stats.safe     || 0);
+    set('chip-all-n',     (stats.expired||0)+(stats.critical||0)+(stats.warning||0));
+    set('chip-expired-n', stats.expired  || 0);
+    set('chip-critical-n',stats.critical || 0);
+    set('chip-warning-n', stats.warning  || 0);
+  },
+
+  // ── تعبئة فلتر المناطق ───────────────────────────────
+  _populateRegionFilter(regions) {
+    const sel = document.getElementById('alerts-region-filter');
+    if (!sel) return;
+    regions.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r; opt.textContent = r; sel.appendChild(opt);
+    });
+  },
+
+  // ── فلتر سريع ────────────────────────────────────────
+  quickFilter(type) {
+    this._activeFilter = type;
+    this._page = 1;
+
+    // تحديث الشرائح
+    ['all','expired','critical','warning','commercialReg','taxCard'].forEach(id => {
+      const el = document.getElementById(`chip-${id}`);
+      if (el) {
+        el.classList.toggle('active', id === type);
+        if (id === type) {
+          const colors = { all:'var(--primary)', expired:'var(--danger)', critical:'var(--critical)', warning:'var(--warning)' };
+          el.style.background = colors[id] || 'rgba(255,255,255,0.1)';
+          el.style.color      = '#fff';
+        } else {
+          el.style.background = '';
+          el.style.color      = '';
+        }
+      }
+    });
+
+    // تحديث بطاقات الإحصاء
+    ['expired','critical','warning','safe'].forEach(id => {
+      document.getElementById(`asc-${id}`)?.classList.toggle('active', id === type);
+    });
+
+    this._applyFilter();
+  },
+
+  applyRegionFilter(region) { this._regionFilter = region; this._page = 1; this._applyFilter(); },
+  applySortChange(val)       { this._sortBy = val; this._applyFilter(); },
+
+  // ── تطبيق الفلاتر ────────────────────────────────────
+  _applyFilter() {
+    let list = [...this._allAlerts];
+
+    // فلتر حسب النوع
+    switch (this._activeFilter) {
+      case 'expired':     list = list.filter(a => a.days < 0);                    break;
+      case 'critical':    list = list.filter(a => a.days >= 0 && a.days <= 7);    break;
+      case 'warning':     list = list.filter(a => a.days >= 0 && a.days <= 30);   break;
+      case 'commercialReg': list = list.filter(a => a.docType === 'commercialReg'); break;
+      case 'taxCard':       list = list.filter(a => a.docType === 'taxCard');        break;
+    }
+
+    // فلتر المنطقة
+    if (this._regionFilter !== 'الكل') {
+      list = list.filter(a => a.region === this._regionFilter);
+    }
+
+    // ترتيب
+    list.sort((a, b) => {
+      switch (this._sortBy) {
+        case 'days_asc':  return (a.days ?? 9999) - (b.days ?? 9999);
+        case 'days_desc': return (b.days ?? -9999) - (a.days ?? -9999);
+        case 'name_asc':  return (a.supplierName||'').localeCompare(b.supplierName||'', 'ar');
+        case 'region':    return (a.region||'').localeCompare(b.region||'', 'ar');
+        default: return 0;
+      }
+    });
+
+    this._filtered = list;
+    this._renderList();
+  },
+
+  // ── رسم قائمة التنبيهات ──────────────────────────────
+  _renderList() {
+    const container = document.getElementById('alerts-list');
+    const label     = document.getElementById('alerts-showing-label');
+    if (!container) return;
+
+    const total  = this._filtered.length;
+    const start  = (this._page - 1) * this._pageSize;
+    const slice  = this._filtered.slice(start, start + this._pageSize);
+
+    if (label) label.textContent = total > 0 ? `(${total} تنبيه)` : '';
+
+    if (total === 0) {
+      container.innerHTML = `
+        <div class="alerts-empty">
+          <span class="material-icons-round">check_circle</span>
+          <p style="font-size:14px;font-weight:700;margin-bottom:4px">لا توجد تنبيهات</p>
+          <p style="font-size:12px">جميع الوثائق ضمن الفلتر المحدد سارية المفعول</p>
+        </div>`;
+      document.getElementById('alerts-pagination').style.display = 'none';
+      return;
+    }
+
+    container.innerHTML = slice.map(a => {
+      const d = a.days;
+      let borderColor, bgColor, iconColor, chipBg, chipColor, urgencyIcon, daysLabel;
+
+      if (d < 0) {
+        borderColor='var(--danger)'; bgColor='rgba(220,38,38,0.05)';
+        iconColor='var(--danger)'; chipBg='rgba(220,38,38,0.15)'; chipColor='var(--danger)';
+        urgencyIcon = 'dangerous';
+        daysLabel = `منتهية منذ ${Math.abs(d)} يوم`;
+      } else if (d === 0) {
+        borderColor='var(--danger)'; bgColor='rgba(220,38,38,0.05)';
+        iconColor='var(--danger)'; chipBg='rgba(220,38,38,0.15)'; chipColor='var(--danger)';
+        urgencyIcon = 'warning'; daysLabel = 'تنتهي اليوم';
+      } else if (d <= 7) {
+        borderColor='var(--critical)'; bgColor='rgba(234,88,12,0.05)';
+        iconColor='var(--critical)'; chipBg='rgba(234,88,12,0.15)'; chipColor='var(--critical)';
+        urgencyIcon = 'warning'; daysLabel = `خلال ${d} أيام`;
+      } else if (d <= 15) {
+        borderColor='var(--warning)'; bgColor='rgba(217,119,6,0.05)';
+        iconColor='var(--warning)'; chipBg='rgba(217,119,6,0.15)'; chipColor='var(--warning)';
+        urgencyIcon = 'schedule'; daysLabel = `خلال ${d} يوماً`;
+      } else {
+        borderColor='#CA8A04'; bgColor='rgba(202,138,4,0.04)';
+        iconColor='#CA8A04'; chipBg='rgba(202,138,4,0.12)'; chipColor='#CA8A04';
+        urgencyIcon = 'event'; daysLabel = `خلال ${d} يوماً`;
+      }
+
+      const docTypeLabel = a.docType === 'commercialReg' ? 'السجل التجاري' : 'البطاقة الضريبية';
+      const docTypeIcon  = a.docType === 'commercialReg' ? 'business' : 'receipt_long';
+
+      return `
+        <div class="alert-card"
+          style="--alert-border:${borderColor};background:${bgColor}"
+          onclick="APP.navigateTo('supplier-details',{supplierId:'${a.supplierId}',tab:'documents'})">
+
+          <div class="alert-card-icon-wrap"
+            style="background:${bgColor};border:1px solid ${borderColor}22">
+            <span class="material-icons-round" style="color:${iconColor}">${urgencyIcon}</span>
+          </div>
+
+          <div class="alert-card-main">
+            <div class="alert-card-name">${a.supplierName || '—'}</div>
+            <div class="alert-card-doc-type">
+              <span class="material-icons-round" style="font-size:12px!important;vertical-align:middle;color:${iconColor}">${docTypeIcon}</span>
+              ${docTypeLabel}
+              ${a.region ? `&nbsp;·&nbsp;<span style="color:var(--text-muted)">${a.region}</span>` : ''}
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:6px">
+              ينتهي: ${a.expiryFmt || '—'}
+            </div>
+            <div class="alert-card-actions">
+              <button class="btn btn-sm btn-outline-primary"
+                onclick="event.stopPropagation();APP.openRenewModal('${a.supplierId}','${a.docType}','${(a.supplierName||'').replace(/'/g,"\\'")}')">
+                <span class="material-icons-round">autorenew</span> تجديد
+              </button>
+              <button class="btn btn-ghost btn-sm"
+                onclick="event.stopPropagation();APP.navigateTo('supplier-form',{mode:'edit',supplierId:'${a.supplierId}'})">
+                <span class="material-icons-round">edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="alert-card-right">
+            <span class="alert-days-chip" style="background:${chipBg};color:${chipColor}">
+              ${daysLabel}
+            </span>
+            <span class="material-icons-round" style="font-size:14px!important;color:var(--text-muted)">chevron_left</span>
+          </div>
+        </div>`;
+    }).join('');
+
+    // ترقيم الصفحات
+    this._renderPagination(total);
+  },
+
+  _renderPagination(total) {
+    const pages   = Math.ceil(total / this._pageSize);
+    const pagEl   = document.getElementById('alerts-pagination');
+    const infoEl  = document.getElementById('alerts-page-info');
+    const ctrlEl  = document.getElementById('alerts-page-controls');
+    if (!pagEl) return;
+
+    pagEl.style.display = pages > 1 ? 'flex' : 'none';
+    if (infoEl) infoEl.textContent = `صفحة ${this._page} من ${pages} (${total} تنبيه)`;
+    if (!ctrlEl) return;
+
+    let btns = `<button class="page-btn" ${this._page<=1?'disabled':''} onclick="ALERTS.goPage(${this._page-1})">
+      <span class="material-icons-round" style="font-size:15px!important">chevron_right</span></button>`;
+    for (let i=1; i<=pages; i++) {
+      btns += `<button class="page-btn ${i===this._page?'active':''}" onclick="ALERTS.goPage(${i})">${i}</button>`;
+    }
+    btns += `<button class="page-btn" ${this._page>=pages?'disabled':''} onclick="ALERTS.goPage(${this._page+1})">
+      <span class="material-icons-round" style="font-size:15px!important">chevron_left</span></button>`;
+    ctrlEl.innerHTML = btns;
+  },
+
+  goPage(n) { this._page = n; this._renderList(); },
+
+  // ── التقويم الشهري ───────────────────────────────────
+  changeMonth(delta) {
+    this._calMonth += delta;
+    if (this._calMonth > 11) { this._calMonth = 0;  this._calYear++; }
+    if (this._calMonth < 0)  { this._calMonth = 11; this._calYear--; }
+    this._drawCalendar();
+  },
+
+  _drawCalendar() {
+    const grid    = document.getElementById('mini-cal-grid');
+    const lbl     = document.getElementById('cal-month-label');
+    if (!grid) return;
+
+    const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
+                    'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    if (lbl) lbl.textContent = `${months[this._calMonth]} ${this._calYear}`;
+
+    // بناء أيام الشهر
+    const firstDay = new Date(this._calYear, this._calMonth, 1).getDay();
+    const daysInMonth = new Date(this._calYear, this._calMonth + 1, 0).getDate();
+    const today = new Date();
+
+    // خريطة أحداث الشهر: { 'YYYY-MM-DD': [{...}] }
+    const eventsMap = {};
+    this._calEvents.forEach(ev => {
+      const key = ev.date;
+      if (!eventsMap[key]) eventsMap[key] = [];
+      eventsMap[key].push(ev);
+    });
+
+    // رأس الأيام
+    const headers = ['أح','إث','ثل','أر','خم','جم','سب'].map(d =>
+      `<div class="mini-cal-header">${d}</div>`).join('');
+
+    // خلايا فارغة قبل البداية
+    let cells = Array(firstDay).fill('<div class="mini-cal-day other-month"></div>').join('');
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = `${this._calYear}-${String(this._calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const events  = eventsMap[dateKey] || [];
+      const isToday = today.getDate()===day && today.getMonth()===this._calMonth && today.getFullYear()===this._calYear;
+
+      // لون نقطة الحدث (الأشد إلحاحاً)
+      let dotColor = null;
+      if (events.length > 0) {
+        const minDays = Math.min(...events.map(e => e.days ?? 9999));
+        dotColor = minDays < 0 ? '#EF4444' : minDays <= 7 ? '#F97316' : minDays <= 30 ? '#F59E0B' : '#22C55E';
+      }
+
+      cells += `
+        <div class="mini-cal-day${isToday?' today':''}${events.length?' has-event':''}"
+          ${events.length ? `onclick="ALERTS._showDayEvents('${dateKey}', ${JSON.stringify(events).replace(/"/g,"'")})"` : ''}>
+          ${day}
+          ${dotColor ? `<span class="event-dot" style="background:${dotColor}"></span>` : ''}
+        </div>`;
+    }
+
+    grid.innerHTML = headers + cells;
+  },
+
+  _showDayEvents(dateKey, events) {
+    const listEl = document.getElementById('cal-events-list');
+    if (!listEl) return;
+
+    if (!events || events.length === 0) {
+      listEl.innerHTML = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px">لا توجد أحداث في هذا اليوم</div>`;
+      return;
+    }
+
+    listEl.innerHTML = `
+      <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px">${dateKey}</div>
+      ${events.map(ev => {
+        const color = ev.days < 0 ? '#EF4444' : ev.days <= 7 ? '#F97316' : '#F59E0B';
+        const docLabel = ev.docType === 'commercialReg' ? 'السجل التجاري' : 'البطاقة الضريبية';
+        return `
+          <div class="cal-event-item"
+            onclick="APP.navigateTo('supplier-details',{supplierId:'${ev.supplierId}'})">
+            <span class="cal-event-dot" style="background:${color}"></span>
+            <span class="cal-event-name" title="${ev.supplierName}">${ev.supplierName}</span>
+            <span class="cal-event-date" style="color:${color}">${docLabel}</span>
+          </div>`;
+      }).join('')}`;
+  },
+
+  // ── إرسال تقرير بريدي ────────────────────────────────
+  sendEmailReport() {
+    const recipient = document.getElementById('email-recipient')?.value?.trim();
+    if (!recipient) {
+      APP.showToast('تنبيه', 'يرجى إدخال بريد إلكتروني للإرسال', 'warning');
+      document.getElementById('email-recipient')?.focus();
+      return;
+    }
+
+    const includeExpired  = document.getElementById('email-inc-expired')?.checked;
+    const includeCritical = document.getElementById('email-inc-critical')?.checked;
+    const includeWarning  = document.getElementById('email-inc-warning')?.checked;
+
+    APP.showGlobalLoader('جارٍ إرسال التقرير...');
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        APP.hideGlobalLoader();
+        if (r && r.success) {
+          APP.showToast('تم الإرسال', `تم إرسال التقرير إلى ${recipient}`, 'success');
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشل الإرسال', 'error');
+        }
+      })
+      .withFailureHandler(() => { APP.hideGlobalLoader(); APP.showToast('خطأ', 'تعذّر الإرسال', 'error'); })
+      .handleRequest({ action: 'sendAlertEmail', recipient, includeExpired, includeCritical, includeWarning });
+  },
+
+};
+</script>

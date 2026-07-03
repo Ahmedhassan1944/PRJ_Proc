@@ -1,0 +1,701 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط صفحة تفاصيل المورد
+   ═══════════════════════════════════════════ */
+
+/* بطاقة الهوية الرئيسية */
+.supplier-hero {
+  background: linear-gradient(135deg, rgba(30,64,175,0.15) 0%, rgba(6,182,212,0.08) 100%);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: var(--border-radius-xl);
+  padding: 24px; margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.supplier-hero::before {
+  content: '';
+  position: absolute; top: -60px; left: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-layout {
+  display: flex; align-items: flex-start; gap: 20px;
+}
+.hero-avatar {
+  width: 72px; height: 72px; border-radius: 20px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 900; color: #fff;
+  box-shadow: 0 8px 24px rgba(30,64,175,0.4);
+}
+.hero-info { flex: 1; min-width: 0; }
+.hero-name {
+  font-size: 22px; font-weight: 900; color: var(--text-primary);
+  margin-bottom: 4px; word-break: break-word;
+}
+.hero-meta {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.hero-meta-item {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--text-secondary);
+}
+.hero-meta-item .material-icons-round { font-size: 14px !important; }
+
+.hero-status-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 99px;
+  font-size: 13px; font-weight: 700;
+}
+
+.hero-actions {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+}
+
+/* نظام التبويب */
+.detail-tabs {
+  display: flex; gap: 0; border-bottom: 1px solid var(--border);
+  margin-bottom: 20px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.detail-tabs::-webkit-scrollbar { display: none; }
+.detail-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 11px 18px; cursor: pointer; font-size: 13px; font-weight: 600;
+  color: var(--text-secondary); border-bottom: 2px solid transparent;
+  white-space: nowrap; transition: all var(--transition-fast);
+  user-select: none;
+}
+.detail-tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.03); }
+.detail-tab.active {
+  color: var(--primary-light); border-bottom-color: var(--primary-light);
+}
+.detail-tab .material-icons-round { font-size: 18px !important; }
+.detail-tab .tab-badge {
+  min-width: 18px; height: 18px; border-radius: 99px; padding: 0 5px;
+  background: var(--danger); color: #fff; font-size: 9px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.tab-panel { display: none; animation: fadeSlideIn 0.3s ease; }
+.tab-panel.active { display: block; }
+
+/* بطاقات الوثائق */
+.doc-cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 14px;
+}
+.doc-card {
+  background: var(--bg-card); border: 1px solid var(--border-card);
+  border-radius: var(--border-radius-lg); overflow: hidden;
+  transition: all var(--transition); position: relative;
+}
+.doc-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.doc-card-stripe {
+  height: 4px; width: 100%;
+}
+.doc-card-body { padding: 16px; }
+.doc-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.doc-card-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-card-icon .material-icons-round { font-size: 18px !important; }
+.doc-card-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.doc-card-number { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+.doc-progress-wrap { margin-bottom: 12px; }
+.doc-progress-bar-bg {
+  height: 6px; background: rgba(255,255,255,0.07);
+  border-radius: 99px; overflow: hidden; margin-bottom: 5px;
+}
+.doc-progress-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+.doc-progress-labels {
+  display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted);
+}
+.doc-expiry-big { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.doc-days-label { font-size: 11px; font-weight: 700; }
+
+.doc-card-footer {
+  border-top: 1px solid var(--border); padding: 10px 16px;
+  display: flex; gap: 8px;
+}
+
+/* بطاقات بيانات الصف */
+.info-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.info-row {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px; background: rgba(0,0,0,0.15); border-radius: var(--border-radius-sm);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.info-row.full-width { grid-column: span 2; }
+.info-key {
+  font-size: 10px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 4px;
+}
+.info-key .material-icons-round { font-size: 12px !important; }
+.info-value {
+  font-size: 14px; font-weight: 600; color: var(--text-primary); word-break: break-word;
+}
+.info-value.monospace { font-family: monospace; letter-spacing: 1px; font-size: 13px; }
+
+/* جدول سجل التدقيق */
+.audit-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  position: relative;
+}
+.audit-item::before {
+  content: '';
+  position: absolute; right: 15px; top: 28px; bottom: -12px;
+  width: 2px; background: rgba(255,255,255,0.06);
+}
+.audit-item:last-child::before { display: none; }
+.audit-item:last-child { border-bottom: none; }
+.audit-dot {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; z-index: 1;
+}
+.audit-dot .material-icons-round { font-size: 14px !important; }
+.audit-body { flex: 1; min-width: 0; }
+.audit-action { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+.audit-detail { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.audit-meta { font-size: 10px; color: var(--text-muted); margin-top: 3px; display: flex; gap: 10px; }
+
+@media (max-width: 768px) {
+  .hero-layout { flex-direction: column; }
+  .info-grid { grid-template-columns: 1fr; }
+  .info-row.full-width { grid-column: span 1; }
+  .doc-cards-grid { grid-template-columns: 1fr; }
+  .hero-actions { flex-direction: column; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- شريط التنقل العلوي                       -->
+<!-- ══════════════════════════════════════════ -->
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+  <button class="btn btn-ghost btn-sm" onclick="APP.navigateTo('suppliers')">
+    <span class="material-icons-round">arrow_forward</span> الموردون
+  </button>
+  <span class="material-icons-round" style="color:var(--text-muted);font-size:16px!important">chevron_left</span>
+  <span id="detail-breadcrumb" style="font-size:13px;color:var(--text-secondary)">تفاصيل المورد</span>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- بطاقة الهوية الرئيسية                    -->
+<!-- ══════════════════════════════════════════ -->
+<div class="supplier-hero" id="supplier-hero">
+  <div class="hero-layout">
+
+    <div class="hero-avatar" id="detail-avatar">؟</div>
+
+    <div class="hero-info">
+      <div class="hero-name" id="detail-name">جارٍ التحميل...</div>
+
+      <div class="hero-meta" id="detail-meta">
+        <div class="hero-meta-item"><span class="material-icons-round">badge</span><span id="detail-id">—</span></div>
+        <div class="hero-meta-item"><span class="material-icons-round">map</span><span id="detail-region">—</span></div>
+        <div class="hero-meta-item"><span class="material-icons-round">build</span><span id="detail-specialty">—</span></div>
+        <div class="hero-meta-item"><span class="material-icons-round">phone</span><span id="detail-phone" dir="ltr">—</span></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="hero-status-badge" id="detail-status-badge">—</span>
+        <span style="font-size:11px;color:var(--text-muted)" id="detail-added">—</span>
+      </div>
+    </div>
+
+    <!-- أزرار الإجراءات السريعة -->
+    <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+      <button class="btn btn-primary btn-sm" id="detail-edit-btn"
+        onclick="APP.navigateTo('supplier-form',{mode:'edit',supplierId:SUPPLIER_DETAILS._id})">
+        <span class="material-icons-round">edit</span> تعديل
+      </button>
+      <button class="btn btn-outline-primary btn-sm" id="detail-status-btn"
+        onclick="APP.openStatusModal(SUPPLIER_DETAILS._id, SUPPLIER_DETAILS._data?.supplierName)">
+        <span class="material-icons-round">swap_horiz</span> تغيير الحالة
+      </button>
+      <button class="btn btn-danger btn-sm" id="detail-delete-btn"
+        onclick="APP.openDeleteModal(SUPPLIER_DETAILS._id, SUPPLIER_DETAILS._data?.supplierName)">
+        <span class="material-icons-round">delete</span> حذف
+      </button>
+    </div>
+
+  </div>
+
+  <!-- أزرار الإجراءات الثانوية -->
+  <div class="hero-actions">
+    <button class="btn btn-ghost btn-sm"
+      onclick="APP.openRenewModal(SUPPLIER_DETAILS._id,'commercialReg',SUPPLIER_DETAILS._data?.supplierName)">
+      <span class="material-icons-round">autorenew</span> تجديد السجل التجاري
+    </button>
+    <button class="btn btn-ghost btn-sm"
+      onclick="APP.openRenewModal(SUPPLIER_DETAILS._id,'taxCard',SUPPLIER_DETAILS._data?.supplierName)">
+      <span class="material-icons-round">autorenew</span> تجديد البطاقة الضريبية
+    </button>
+    <button class="btn btn-ghost btn-sm" id="detail-export-btn"
+      onclick="SUPPLIER_DETAILS.exportProfile()">
+      <span class="material-icons-round">picture_as_pdf</span> تصدير الملف
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- نظام التبويب                             -->
+<!-- ══════════════════════════════════════════ -->
+<div class="detail-tabs" id="detail-tabs">
+  <div class="detail-tab active" id="tab-btn-overview" onclick="SUPPLIER_DETAILS.switchTab('overview')">
+    <span class="material-icons-round">info</span> نظرة عامة
+  </div>
+  <div class="detail-tab" id="tab-btn-documents" onclick="SUPPLIER_DETAILS.switchTab('documents')">
+    <span class="material-icons-round">description</span> الوثائق
+    <span class="tab-badge" id="tab-badge-documents" style="display:none">0</span>
+  </div>
+  <div class="detail-tab" id="tab-btn-financial" onclick="SUPPLIER_DETAILS.switchTab('financial')">
+    <span class="material-icons-round">account_balance</span> البيانات المالية
+  </div>
+  <div class="detail-tab" id="tab-btn-audit" onclick="SUPPLIER_DETAILS.switchTab('audit')">
+    <span class="material-icons-round">history</span> سجل التدقيق
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- تبويب 1: نظرة عامة                       -->
+<!-- ══════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="info-grid" id="overview-info-grid">
+    <div class="skeleton info-row" style="height:68px"></div>
+    <div class="skeleton info-row" style="height:68px"></div>
+    <div class="skeleton info-row" style="height:68px"></div>
+    <div class="skeleton info-row" style="height:68px"></div>
+    <div class="skeleton info-row full-width" style="height:68px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- تبويب 2: الوثائق                         -->
+<!-- ══════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-documents">
+  <div class="doc-cards-grid" id="doc-cards-grid">
+    <div class="skeleton" style="height:180px;border-radius:12px"></div>
+    <div class="skeleton" style="height:180px;border-radius:12px;opacity:0.7"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- تبويب 3: البيانات المالية               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-financial">
+  <div class="info-grid" id="financial-info-grid">
+    <div class="skeleton info-row" style="height:68px"></div>
+    <div class="skeleton info-row" style="height:68px"></div>
+    <div class="skeleton info-row full-width" style="height:68px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- تبويب 4: سجل التدقيق                    -->
+<!-- ══════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-audit">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons-round">history</span>
+        سجل جميع العمليات
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="SUPPLIER_DETAILS.loadAuditLog(true)">
+        <span class="material-icons-round">refresh</span> تحديث
+      </button>
+    </div>
+    <div class="card-body" id="audit-log-body">
+      <div class="skeleton" style="height:50px;border-radius:8px;margin-bottom:8px"></div>
+      <div class="skeleton" style="height:50px;border-radius:8px;opacity:0.7"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق صفحة تفاصيل المورد
+// ══════════════════════════════════════════════
+const SUPPLIER_DETAILS = {
+
+  _id:   null,
+  _data: null,
+  _activeTab: 'overview',
+
+  /**
+   * تهيئة الصفحة وتحميل بيانات المورد
+   * @param {string} supplierId
+   */
+  load(supplierId) {
+    this._id   = supplierId;
+    this._data = null;
+    this._activeTab = 'overview';
+    this.switchTab('overview');
+
+    APP.showGlobalLoader('جارٍ تحميل بيانات المورد...');
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        APP.hideGlobalLoader();
+        if (r && r.success && r.supplier) {
+          this._data = r.supplier;
+          this._render(r.supplier);
+        } else {
+          APP.showToast('خطأ', 'لم يتم العثور على المورد', 'error');
+          APP.navigateTo('suppliers');
+        }
+      })
+      .withFailureHandler(() => {
+        APP.hideGlobalLoader();
+        APP.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error');
+      })
+      .handleRequest({ action: 'getSupplierById', supplierId });
+  },
+
+  /**
+   * رسم كامل الصفحة
+   */
+  _render(s) {
+    // ── بطاقة الهوية ──────────────────────────────────
+    const avatar = document.getElementById('detail-avatar');
+    const name   = document.getElementById('detail-name');
+    if (avatar) avatar.textContent = (s.supplierName || '؟').charAt(0);
+    if (name)   name.textContent   = s.supplierName || '—';
+
+    document.getElementById('detail-breadcrumb').textContent = s.supplierName || '—';
+    document.getElementById('detail-id').textContent       = s.supplierId    || '—';
+    document.getElementById('detail-region').textContent   = s.region        || '—';
+    document.getElementById('detail-specialty').textContent= s.specialtyType || s.specialtyCategory || '—';
+    document.getElementById('detail-phone').textContent    = s.phone         || '—';
+    document.getElementById('detail-added').textContent    = 'أُضيف في: ' + (s.addedDateFmt || '—');
+
+    // حالة المورد
+    const sb = document.getElementById('detail-status-badge');
+    if (sb) {
+      sb.textContent   = (s.statusIcon || '') + ' ' + (s.status || '—');
+      sb.style.background = s.statusBg    || 'rgba(100,116,139,0.2)';
+      sb.style.color      = s.statusColor || '#94A3B8';
+    }
+
+    // شارة تبويب الوثائق (للمنتهية فقط)
+    const expiredCount = [s.commercialRegDaysLeft, s.taxCardDaysLeft]
+      .filter(d => d !== null && d < 0).length;
+    const docBadge = document.getElementById('tab-badge-documents');
+    if (docBadge) {
+      docBadge.style.display = expiredCount > 0 ? 'flex' : 'none';
+      docBadge.textContent   = expiredCount;
+    }
+
+    this._renderOverview(s);
+    this._renderDocuments(s);
+    this._renderFinancial(s);
+    this.loadAuditLog(false);
+  },
+
+  // ── تبويب النظرة العامة ──────────────────────────────
+  _renderOverview(s) {
+    const grid = document.getElementById('overview-info-grid');
+    if (!grid) return;
+
+    const row = (icon, key, val, mono, fullWidth) => `
+      <div class="info-row${fullWidth ? ' full-width' : ''}">
+        <div class="info-key">
+          <span class="material-icons-round">${icon}</span>${key}
+        </div>
+        <div class="info-value${mono ? ' monospace' : ''}">${val || '—'}</div>
+      </div>`;
+
+    grid.innerHTML =
+      row('badge',    'رقم المورد',    s.supplierId,        true)  +
+      row('map',      'المنطقة',       s.region)                   +
+      row('category', 'فئة التخصص',   s.specialtyCategory)        +
+      row('build',    'نوع التخصص',    s.specialtyType)            +
+      row('phone',    'الهاتف',        s.phone,              true)  +
+      row('receipt',  'VAT',           s.vatRegistered === 'نعم' ? '✅ مسجّل في ضريبة القيمة المضافة' : '❌ غير مسجّل') +
+      row('event',    'تاريخ الإضافة', s.addedDateFmt)             +
+      row('person',   'أُضيف بواسطة', s.addedBy)                  +
+      row('location_on','العنوان',     s.address,           false, true) +
+      (s.notes ? row('notes', 'الملاحظات', s.notes, false, true) : '');
+  },
+
+  // ── تبويب الوثائق ────────────────────────────────────
+  _renderDocuments(s) {
+    const grid = document.getElementById('doc-cards-grid');
+    if (!grid) return;
+
+    const docs = [
+      {
+        key:    'commercialReg',
+        title:  'السجل التجاري',
+        icon:   'business',
+        number: s.commercialRegNo,
+        expiry: s.commercialRegExpiryFmt,
+        days:   s.commercialRegDaysLeft,
+        required: true,
+      },
+      {
+        key:    'taxCard',
+        title:  'البطاقة الضريبية',
+        icon:   'receipt_long',
+        number: s.taxCardNo,
+        expiry: s.taxCardExpiryFmt,
+        days:   s.taxCardDaysLeft,
+        required: false,
+      },
+    ];
+
+    grid.innerHTML = docs.map(doc => {
+      // اللون حسب الأيام المتبقية
+      let color, bgColor, label, pct;
+      const d = doc.days;
+
+      if (!doc.number && !doc.required) {
+        return `
+          <div class="doc-card">
+            <div class="doc-card-stripe" style="background:var(--border)"></div>
+            <div class="doc-card-body">
+              <div class="doc-card-header">
+                <div class="doc-card-icon" style="background:rgba(100,116,139,0.1)">
+                  <span class="material-icons-round" style="color:var(--text-muted)">${doc.icon}</span>
+                </div>
+                <div>
+                  <div class="doc-card-title">${doc.title}</div>
+                  <div class="doc-card-number">غير مُسجَّل</div>
+                </div>
+              </div>
+              <div style="text-align:center;padding:12px 0;color:var(--text-muted);font-size:12px">
+                <span class="material-icons-round" style="font-size:28px!important;display:block;margin-bottom:6px;opacity:0.3">remove_circle</span>
+                لا توجد بيانات لهذه الوثيقة
+              </div>
+            </div>
+            <div class="doc-card-footer">
+              <button class="btn btn-ghost btn-sm w-100"
+                onclick="APP.openRenewModal('${s.supplierId}','${doc.key}','${s.supplierName}')">
+                <span class="material-icons-round">add</span> إضافة الوثيقة
+              </button>
+            </div>
+          </div>`;
+      }
+
+      if (d === null || d === undefined) {
+        color = '#64748B'; bgColor = 'rgba(100,116,139,0.15)'; label = 'غير محدد'; pct = 0;
+      } else if (d < 0)   {
+        color = 'var(--danger)'; bgColor = 'rgba(220,38,38,0.15)';
+        label = `منتهية منذ ${Math.abs(d)} يوم`; pct = 0;
+      } else if (d === 0) {
+        color = 'var(--danger)'; bgColor = 'rgba(220,38,38,0.15)';
+        label = 'تنتهي اليوم ⚠️'; pct = 2;
+      } else if (d <= 7)  {
+        color = 'var(--critical)'; bgColor = 'rgba(234,88,12,0.15)';
+        label = `تنتهي خلال ${d} أيام 🔴`; pct = Math.max(5, (d/365)*100);
+      } else if (d <= 15) {
+        color = 'var(--warning)'; bgColor = 'rgba(217,119,6,0.15)';
+        label = `تنتهي خلال ${d} يوماً 🟠`; pct = (d/365)*100;
+      } else if (d <= 30) {
+        color = '#CA8A04'; bgColor = 'rgba(202,138,4,0.12)';
+        label = `تنتهي خلال ${d} يوماً 🟡`; pct = (d/365)*100;
+      } else {
+        color = 'var(--success)'; bgColor = 'rgba(22,163,74,0.12)';
+        label = `${d} يوم متبقياً ✅`; pct = Math.min((d/365)*100, 100);
+      }
+
+      return `
+        <div class="doc-card">
+          <div class="doc-card-stripe" style="background:${color}"></div>
+          <div class="doc-card-body">
+            <div class="doc-card-header">
+              <div class="doc-card-icon" style="background:${bgColor}">
+                <span class="material-icons-round" style="color:${color}">${doc.icon}</span>
+              </div>
+              <div>
+                <div class="doc-card-title">${doc.title}</div>
+                <div class="doc-card-number">${doc.number || '—'}</div>
+              </div>
+            </div>
+
+            <div class="doc-progress-wrap">
+              <div class="doc-progress-bar-bg">
+                <div class="doc-progress-bar-fill"
+                  style="width:0%;background:${color};opacity:0.8"
+                  data-target="${pct}"></div>
+              </div>
+              <div class="doc-progress-labels">
+                <span style="color:${color}" class="doc-days-label">${label}</span>
+                <span>${pct.toFixed(0)}%</span>
+              </div>
+            </div>
+
+            <div class="doc-expiry-big" style="color:${color}">${doc.expiry || '—'}</div>
+            <div style="font-size:10px;color:var(--text-muted)">تاريخ الانتهاء</div>
+          </div>
+          <div class="doc-card-footer">
+            <button class="btn btn-outline-primary btn-sm flex-1"
+              onclick="APP.openRenewModal('${s.supplierId}','${doc.key}','${(s.supplierName||'').replace(/'/g,"\\'")}')">
+              <span class="material-icons-round">autorenew</span> تجديد
+            </button>
+            <button class="btn btn-ghost btn-sm" title="نسخ الرقم"
+              onclick="SUPPLIER_DETAILS._copy('${doc.number}')">
+              <span class="material-icons-round">content_copy</span>
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+
+    // تشغيل أنيميشن أشرطة التقدم
+    setTimeout(() => {
+      document.querySelectorAll('.doc-progress-bar-fill').forEach(el => {
+        el.style.width = el.dataset.target + '%';
+      });
+    }, 300);
+  },
+
+  // ── تبويب البيانات المالية ───────────────────────────
+  _renderFinancial(s) {
+    const grid = document.getElementById('financial-info-grid');
+    if (!grid) return;
+
+    const row = (icon, key, val, mono, fullWidth) => `
+      <div class="info-row${fullWidth ? ' full-width' : ''}">
+        <div class="info-key">
+          <span class="material-icons-round">${icon}</span>${key}
+        </div>
+        <div class="info-value${mono ? ' monospace' : ''}">${val || '—'}</div>
+      </div>`;
+
+    const vatLabel = s.vatRegistered === 'نعم'
+      ? '✅ نعم — مسجّل في ضريبة القيمة المضافة'
+      : '❌ لا — غير مسجّل';
+
+    const ibanFormatted = s.iban
+      ? s.iban.match(/.{1,4}/g)?.join(' ') || s.iban
+      : null;
+
+    grid.innerHTML =
+      row('receipt',           'ضريبة القيمة المضافة (VAT)', vatLabel)         +
+      row('account_balance_wallet', 'رقم IBAN',    ibanFormatted, true, true)  +
+      row('credit_card',       'رقم الحساب البنكي', s.bankAccount, true)       +
+      row('account_balance',   'اسم البنك',       s.bankName)                  +
+      row('receipt_long',      'رقم البطاقة الضريبية', s.taxCardNo, true);
+  },
+
+  // ── سجل التدقيق ──────────────────────────────────────
+  loadAuditLog(forceRefresh) {
+    if (!this._id) return;
+    const body = document.getElementById('audit-log-body');
+    if (!body) return;
+
+    if (!forceRefresh && body.dataset.loaded === 'true') return;
+
+    body.innerHTML = `
+      <div class="skeleton" style="height:50px;border-radius:8px;margin-bottom:8px"></div>
+      <div class="skeleton" style="height:50px;border-radius:8px;opacity:0.7"></div>`;
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        body.dataset.loaded = 'true';
+        if (r && r.success) {
+          this._renderAuditLog(r.logs || []);
+        } else {
+          body.innerHTML = '<div class="empty-state"><p>تعذّر تحميل السجل</p></div>';
+        }
+      })
+      .withFailureHandler(() => {
+        body.innerHTML = '<div class="empty-state"><p>خطأ في الاتصال</p></div>';
+      })
+      .handleRequest({ action: 'getAuditLog', supplierId: this._id, limit: 25 });
+  },
+
+  _renderAuditLog(logs) {
+    const body = document.getElementById('audit-log-body');
+    if (!body) return;
+
+    if (logs.length === 0) {
+      body.innerHTML = `<div class="empty-state">
+        <span class="material-icons-round">history_toggle_off</span>
+        <p>لا توجد عمليات مسجّلة لهذا المورد</p>
+      </div>`;
+      return;
+    }
+
+    body.innerHTML = logs.map(log => {
+      const iconMap = {
+        'ADD':    { icon:'add_circle',  color:'var(--success)' },
+        'EDIT':   { icon:'edit',        color:'var(--warning)' },
+        'DELETE': { icon:'delete',      color:'var(--danger)'  },
+        'RENEW':  { icon:'autorenew',   color:'var(--cyan)'    },
+        'STATUS': { icon:'swap_horiz',  color:'var(--purple)'  },
+      };
+      const meta = iconMap[log.action] || { icon:'circle', color:'var(--text-muted)' };
+
+      return `
+        <div class="audit-item">
+          <div class="audit-dot" style="background:${meta.color}22;color:${meta.color}">
+            <span class="material-icons-round">${meta.icon}</span>
+          </div>
+          <div class="audit-body">
+            <div class="audit-action">${log.actionLabel || log.action}</div>
+            <div class="audit-detail">${log.details || '—'}</div>
+            <div class="audit-meta">
+              <span>
+                <span class="material-icons-round" style="font-size:10px!important;vertical-align:middle">person</span>
+                ${log.user || 'النظام'}
+              </span>
+              <span>
+                <span class="material-icons-round" style="font-size:10px!important;vertical-align:middle">schedule</span>
+                ${log.timestampFmt || '—'}
+              </span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  },
+
+  // ── تبديل التبويب ────────────────────────────────────
+  switchTab(tab) {
+    this._activeTab = tab;
+
+    document.querySelectorAll('.detail-tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+
+    const btn   = document.getElementById(`tab-btn-${tab}`);
+    const panel = document.getElementById(`tab-${tab}`);
+    if (btn)   btn.classList.add('active');
+    if (panel) panel.classList.add('active');
+
+    // تحميل سجل التدقيق عند أول فتح
+    if (tab === 'audit') this.loadAuditLog(false);
+  },
+
+  // ── تصدير الملف الشخصي ───────────────────────────────
+  exportProfile() {
+    if (!this._id) return;
+    APP.showToast('جارٍ التصدير', 'يتم تجهيز ملف المورد...', 'info');
+    google.script.run
+      .withSuccessHandler((r) => {
+        if (r && r.success) {
+          APP.showToast('تم التصدير', 'تم إنشاء الملف بنجاح', 'success');
+          window.open(r.url, '_blank');
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشل التصدير', 'error');
+        }
+      })
+      .withFailureHandler(() => APP.showToast('خطأ', 'تعذّر التصدير', 'error'))
+      .handleRequest({ action: 'exportSupplierProfile', supplierId: this._id });
+  },
+
+  // ── نسخ النص ─────────────────────────────────────────
+  _copy(text) {
+    if (!text) return;
+    navigator.clipboard.writeText(text)
+      .then(() => APP.showToast('تم النسخ', text, 'success'))
+      .catch(() => APP.showToast('خطأ', 'تعذّر النسخ', 'error'));
+  },
+
+};
+</script>

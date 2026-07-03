@@ -1,0 +1,655 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط لوحة التحكم
+   ═══════════════════════════════════════════ */
+
+/* رأس الصفحة */
+.dash-page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.dash-page-header h2 {
+  font-size: var(--font-size-xl); font-weight: 800; color: var(--text-primary);
+  display: flex; align-items: center; gap: 8px;
+}
+.dash-page-header h2 .material-icons-round { color: var(--primary-light); font-size: 26px !important; }
+.dash-last-update { font-size: var(--font-size-xs); color: var(--text-muted); }
+
+/* شبكة لوحة التحكم */
+.dash-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+.dash-left  { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.dash-right { display: flex; flex-direction: column; gap: 20px; }
+
+/* مؤشر الـ 30 يوم المميز */
+.kpi-30-widget {
+  background: linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(6,182,212,0.08) 100%);
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: var(--border-radius-lg); padding: 20px;
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: all var(--transition);
+}
+.kpi-30-widget:hover { border-color: rgba(124,58,237,0.6); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.kpi-30-widget::before {
+  content: '';
+  position: absolute; top: -40px; left: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.kpi-30-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.kpi-30-title-wrap {}
+.kpi-30-label { font-size: 11px; font-weight: 700; color: #A78BFA; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.kpi-30-number { font-size: 52px; font-weight: 900; color: #fff; line-height: 1; }
+.kpi-30-number span { font-size: 20px; font-weight: 600; color: #A78BFA; margin-right: 4px; }
+.kpi-30-badge {
+  background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4);
+  border-radius: var(--border-radius-sm); padding: 6px 10px; text-align: center;
+}
+.kpi-30-badge-num { font-size: 22px; font-weight: 800; color: var(--danger-light); }
+.kpi-30-badge-lbl { font-size: 9px; color: var(--text-muted); }
+
+.kpi-30-breakdown { display: flex; gap: 12px; margin-bottom: 14px; }
+.kpi-30-item {
+  flex: 1; padding: 10px; border-radius: var(--border-radius-sm);
+  background: rgba(0,0,0,0.2); text-align: center;
+}
+.kpi-30-item-num  { font-size: 20px; font-weight: 800; line-height: 1; margin-bottom: 2px; }
+.kpi-30-item-lbl  { font-size: 9px; color: var(--text-muted); }
+
+.kpi-30-top { }
+.kpi-30-top-title { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+.kpi-30-supplier-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.kpi-30-supplier-row:last-child { border-bottom: none; }
+.kpi-30-supplier-row:hover { padding-right: 4px; }
+.kpi-30-s-name { flex: 1; font-size: 11px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpi-30-s-days { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+
+/* قسم المخططات */
+.charts-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.chart-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--border-radius-lg); overflow: hidden; }
+.chart-card-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
+.chart-card-title { font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+.chart-card-title .material-icons-round { font-size: 16px !important; color: var(--primary-light); }
+.chart-container { padding: 8px; }
+
+/* بطاقة النشاط */
+.activity-feed { display: flex; flex-direction: column; gap: 0; }
+.activity-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background var(--transition-fast);
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-icon-wrap {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.activity-icon-wrap .material-icons-round { font-size: 16px !important; }
+.activity-body { flex: 1; min-width: 0; }
+.activity-action { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.activity-meta   { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+.activity-time   { font-size: 10px; color: var(--text-muted); flex-shrink: 0; text-align: left; }
+.activity-empty  { text-align: center; padding: 20px; color: var(--text-muted); font-size: 12px; }
+
+/* جدول الموردين العاجلين */
+.urgent-table-wrap { overflow-x: auto; }
+.urgent-table {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+}
+.urgent-table th {
+  font-size: 10px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 8px 10px; text-align: right;
+  border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2);
+}
+.urgent-table td { padding: 10px 10px; vertical-align: middle; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.urgent-table tr:last-child td { border-bottom: none; }
+.urgent-table tr:hover td { background: var(--bg-card-hover); }
+
+/* حالة فارغة */
+.empty-state {
+  text-align: center; padding: 32px 20px; color: var(--text-muted);
+}
+.empty-state .material-icons-round { font-size: 40px !important; display: block; margin-bottom: 10px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .dash-main-grid { grid-template-columns: 1fr; }
+  .dash-right { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .dash-right { grid-template-columns: 1fr; }
+  .kpi-30-breakdown { gap: 8px; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- رأس الصفحة                               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-page-header">
+  <h2>
+    <span class="material-icons-round">dashboard</span>
+    لوحة التحكم
+  </h2>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="dash-last-update" id="dash-last-update">جارٍ التحميل...</span>
+    <button class="btn btn-ghost btn-sm" onclick="DASHBOARD.load(true)">
+      <span class="material-icons-round">refresh</span>
+      تحديث
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- بطاقات KPI الست                          -->
+<!-- ══════════════════════════════════════════ -->
+<div class="kpi-grid" id="kpi-grid">
+  <!-- تُولَّد ديناميكياً -->
+  <div class="kpi-card skeleton" style="height:120px"></div>
+  <div class="kpi-card skeleton" style="height:120px"></div>
+  <div class="kpi-card skeleton" style="height:120px"></div>
+  <div class="kpi-card skeleton" style="height:120px"></div>
+  <div class="kpi-card skeleton" style="height:120px"></div>
+  <div class="kpi-card skeleton" style="height:120px"></div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- الشبكة الرئيسية                          -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-main-grid">
+
+  <!-- ── العمود الأيسر ──────────────────── -->
+  <div class="dash-left">
+
+    <!-- مؤشر الـ 30 يوم -->
+    <div class="kpi-30-widget" id="kpi-30-widget" onclick="APP.navigateTo('alerts')">
+      <div class="kpi-30-header">
+        <div class="kpi-30-title-wrap">
+          <div class="kpi-30-label">
+            <span class="material-icons-round" style="font-size:12px!important;vertical-align:middle">event</span>
+            وثائق تنتهي خلال 30 يوماً
+          </div>
+          <div class="kpi-30-number" id="kpi30-total">
+            <span>—</span>
+          </div>
+        </div>
+        <div class="kpi-30-badge">
+          <div class="kpi-30-badge-num" id="kpi30-critical">—</div>
+          <div class="kpi-30-badge-lbl">حرجة</div>
+        </div>
+      </div>
+
+      <div class="kpi-30-breakdown" id="kpi30-breakdown">
+        <div class="kpi-30-item">
+          <div class="kpi-30-item-num" id="kpi30-critical-n" style="color:var(--danger-light)">—</div>
+          <div class="kpi-30-item-lbl">خلال 7 أيام</div>
+        </div>
+        <div class="kpi-30-item">
+          <div class="kpi-30-item-num" id="kpi30-high-n" style="color:var(--warning)">—</div>
+          <div class="kpi-30-item-lbl">خلال 15 يوم</div>
+        </div>
+        <div class="kpi-30-item">
+          <div class="kpi-30-item-num" id="kpi30-medium-n" style="color:#CA8A04">—</div>
+          <div class="kpi-30-item-lbl">خلال 30 يوم</div>
+        </div>
+      </div>
+
+      <div class="kpi-30-top" id="kpi30-top-list">
+        <div class="kpi-30-top-title">الأكثر إلحاحاً</div>
+        <div class="skeleton" style="height:14px;margin-bottom:6px;border-radius:4px"></div>
+        <div class="skeleton" style="height:14px;margin-bottom:6px;border-radius:4px;width:80%"></div>
+        <div class="skeleton" style="height:14px;border-radius:4px;width:60%"></div>
+      </div>
+    </div>
+
+    <!-- جدول الموردين ذوي وثائق عاجلة -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="material-icons-round">warning</span>
+          موردون يحتاجون إجراء عاجل
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="APP.navigateTo('alerts')">
+          عرض الكل
+          <span class="material-icons-round">arrow_back</span>
+        </button>
+      </div>
+      <div class="urgent-table-wrap">
+        <table class="urgent-table" id="dash-urgent-table">
+          <thead>
+            <tr>
+              <th>المورد</th>
+              <th>الوثيقة</th>
+              <th>الأيام المتبقية</th>
+              <th>الإجراء</th>
+            </tr>
+          </thead>
+          <tbody id="dash-urgent-tbody">
+            <tr><td colspan="4"><div class="skeleton" style="height:36px;margin:4px 0"></div></td></tr>
+            <tr><td colspan="4"><div class="skeleton" style="height:36px;margin:4px 0"></div></td></tr>
+            <tr><td colspan="4"><div class="skeleton" style="height:36px;margin:4px 0"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- المخططات البيانية -->
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div class="chart-card-title">
+            <span class="material-icons-round">map</span>
+            الموردون حسب المنطقة
+          </div>
+        </div>
+        <div class="chart-container" id="chart-region" style="height:220px"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div class="chart-card-title">
+            <span class="material-icons-round">donut_small</span>
+            الموردون حسب التخصص
+          </div>
+        </div>
+        <div class="chart-container" id="chart-specialty" style="height:220px"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div class="chart-card-title">
+            <span class="material-icons-round">pie_chart</span>
+            الموردون حسب الحالة
+          </div>
+        </div>
+        <div class="chart-container" id="chart-status" style="height:220px"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div class="chart-card-title">
+            <span class="material-icons-round">show_chart</span>
+            إضافة الموردين شهرياً
+          </div>
+        </div>
+        <div class="chart-container" id="chart-trend" style="height:220px"></div>
+      </div>
+
+    </div><!-- /.charts-grid -->
+
+  </div><!-- /.dash-left -->
+
+  <!-- ── العمود الأيمن ───────────────────── -->
+  <div class="dash-right">
+
+    <!-- آخر النشاطات -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="material-icons-round">history</span>
+          آخر النشاطات
+        </div>
+      </div>
+      <div class="card-body" style="padding:12px 16px">
+        <div class="activity-feed" id="dash-activity-feed">
+          <div class="skeleton" style="height:40px;margin-bottom:8px;border-radius:8px"></div>
+          <div class="skeleton" style="height:40px;margin-bottom:8px;border-radius:8px"></div>
+          <div class="skeleton" style="height:40px;border-radius:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- آخر الموردين المضافين -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="material-icons-round">person_add</span>
+          آخر الموردين المضافين
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="APP.navigateTo('suppliers')">
+          عرض الكل
+        </button>
+      </div>
+      <div class="card-body" style="padding:8px 0">
+        <div id="dash-recent-suppliers">
+          <div class="skeleton" style="height:48px;margin:4px 12px;border-radius:8px"></div>
+          <div class="skeleton" style="height:48px;margin:4px 12px;border-radius:8px"></div>
+          <div class="skeleton" style="height:48px;margin:4px 12px;border-radius:8px"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.dash-right -->
+
+</div><!-- /.dash-main-grid -->
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق لوحة التحكم
+// ══════════════════════════════════════════════
+const DASHBOARD = {
+
+  _chartsLoaded: false,
+  _data:         null,
+
+  /**
+   * تحميل بيانات لوحة التحكم من الخادم
+   * @param {boolean} [forceRefresh] - إعادة التحميل حتى لو كانت البيانات موجودة
+   */
+  load(forceRefresh) {
+    if (!forceRefresh && this._data) { this._render(this._data); return; }
+
+    HEADER.startRefreshAnimation();
+
+    google.script.run
+      .withSuccessHandler((result) => {
+        HEADER.stopRefreshAnimation();
+        if (result && result.success) {
+          this._data = result;
+          this._render(result);
+          SIDEBAR_update(APP_CONFIG, result);
+          HEADER.setAlertDot(result.kpiCards?.some(k => k.alertLevel === 'danger' && k.value > 0));
+          document.getElementById('dash-last-update').textContent =
+            'آخر تحديث: ' + new Date().toLocaleTimeString('ar-OM', { hour:'2-digit', minute:'2-digit' });
+        } else {
+          APP.showToast('خطأ', 'فشل تحميل بيانات لوحة التحكم', 'error');
+        }
+      })
+      .withFailureHandler((err) => {
+        HEADER.stopRefreshAnimation();
+        APP.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error');
+        console.error('Dashboard load error:', err);
+      })
+      .handleRequest({ action: 'getDashboardData' });
+  },
+
+  /**
+   * رسم جميع مكونات لوحة التحكم
+   */
+  _render(data) {
+    this._renderKPICards(data.kpiCards || []);
+    this._renderKPI30(data.expiringIn30 || {});
+    this._renderUrgentTable(data.expiringSuppliers || []);
+    this._renderActivity(data.activitySummary || []);
+    this._renderRecentSuppliers(data.recentSuppliers || []);
+    this._renderCharts(data.charts || {});
+  },
+
+  // ── بطاقات KPI ────────────────────────────────────────
+  _renderKPICards(cards) {
+    const grid = document.getElementById('kpi-grid');
+    if (!grid) return;
+
+    const gradients = {
+      'total':       'linear-gradient(135deg,#1E40AF,#3B82F6)',
+      'active':      'linear-gradient(135deg,#16A34A,#22C55E)',
+      'suspended':   'linear-gradient(135deg,#D97706,#F59E0B)',
+      'expiredDocs': 'linear-gradient(135deg,#DC2626,#EF4444)',
+      'expiring7':   'linear-gradient(135deg,#EA580C,#F97316)',
+      'expiring30':  'linear-gradient(135deg,#7C3AED,#8B5CF6)',
+    };
+
+    grid.innerHTML = cards.map(card => `
+      <div class="kpi-card ${card.pulse ? 'pulse' : ''}"
+           style="--kpi-gradient:${gradients[card.id] || gradients.total}"
+           onclick="DASHBOARD._onKPIClick('${card.id}')">
+        <div class="kpi-card-header">
+          <div class="kpi-icon-wrap" style="background:${gradients[card.id] || gradients.total}">
+            <span class="material-icons-round">${card.icon}</span>
+          </div>
+          ${card.trend !== null ? `<span class="kpi-badge">${card.trend}%</span>` : ''}
+        </div>
+        <div class="kpi-value" id="kpi-val-${card.id}" data-target="${card.value}">0</div>
+        <div class="kpi-title">${card.title}</div>
+        <div class="kpi-subtitle">${card.subtitle}</div>
+      </div>`).join('');
+
+    // تشغيل العدادات المتحركة
+    cards.forEach(card => {
+      this._animateCounter(`kpi-val-${card.id}`, card.value);
+    });
+  },
+
+  // ── مؤشر الـ 30 يوم ──────────────────────────────────
+  _renderKPI30(exp30) {
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val !== undefined ? val : '—';
+    };
+    set('kpi30-total',      exp30.total    || 0);
+    set('kpi30-critical',   exp30.critical || 0);
+    set('kpi30-critical-n', exp30.critical || 0);
+    set('kpi30-high-n',     exp30.high     || 0);
+    set('kpi30-medium-n',   exp30.medium   || 0);
+
+    // قائمة الأكثر إلحاحاً
+    const listEl = document.getElementById('kpi30-top-list');
+    if (!listEl) return;
+
+    const items = exp30.topItems || [];
+    if (items.length === 0) {
+      listEl.innerHTML = '<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px 0">✅ لا توجد وثائق منتهية قريباً</div>';
+      return;
+    }
+
+    const html = `
+      <div class="kpi-30-top-title">الأكثر إلحاحاً</div>
+      ${items.map(s => {
+        const days  = s.worstDays;
+        const color = days < 0 ? 'var(--danger)' : days <= 7 ? 'var(--critical)' : days <= 15 ? 'var(--warning)' : '#CA8A04';
+        const label = days < 0 ? `منذ ${Math.abs(days)} يوم` : days === 0 ? 'اليوم' : `${days} يوم`;
+        return `
+          <div class="kpi-30-supplier-row" onclick="APP.navigateTo('supplier-details',{supplierId:'${s.supplierId}'})">
+            <span class="material-icons-round" style="font-size:14px!important;color:${color}">circle</span>
+            <span class="kpi-30-s-name" title="${s.supplierName}">${s.supplierName}</span>
+            <span class="kpi-30-s-days" style="background:${color}22;color:${color}">${label}</span>
+          </div>`;
+      }).join('')}`;
+
+    listEl.innerHTML = html;
+  },
+
+  // ── جدول الموردين العاجلين ────────────────────────────
+  _renderUrgentTable(suppliers) {
+    const tbody = document.getElementById('dash-urgent-tbody');
+    if (!tbody) return;
+
+    if (!suppliers || suppliers.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4">
+        <div class="empty-state">
+          <span class="material-icons-round">check_circle</span>
+          <p>لا توجد وثائق تحتاج إجراءً عاجلاً</p>
+        </div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = suppliers.slice(0, 8).map(s => {
+      const days  = s.worstDays;
+      const color = days < 0 ? 'var(--danger)' : days <= 7 ? 'var(--critical)' : days <= 15 ? 'var(--warning)' : '#CA8A04';
+      const label = days < 0 ? `منتهية منذ ${Math.abs(days)} يوم` : days === 0 ? 'تنتهي اليوم' : `${days} يوم`;
+
+      return `<tr>
+        <td>
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary)">${s.supplierName}</div>
+          <div style="font-size:10px;color:var(--text-muted)">${s.region || '—'}</div>
+        </td>
+        <td>
+          <div style="font-size:11px;color:var(--text-secondary)">${s.urgentDoc?.type || '—'}</div>
+          <div style="font-size:10px;color:var(--text-muted)">${s.urgentDoc?.expiry || '—'}</div>
+        </td>
+        <td>
+          <span class="days-badge" style="background:${color}22;color:${color}">${label}</span>
+        </td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary"
+            onclick="APP.openRenewModal('${s.supplierId}','${s.urgentDoc?.docType}','${s.supplierName}')">
+            <span class="material-icons-round">autorenew</span>تجديد
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  },
+
+  // ── سجل النشاط ───────────────────────────────────────
+  _renderActivity(activities) {
+    const feed = document.getElementById('dash-activity-feed');
+    if (!feed) return;
+
+    if (!activities || activities.length === 0) {
+      feed.innerHTML = '<div class="activity-empty"><span class="material-icons-round" style="font-size:28px;display:block;margin-bottom:6px">history</span>لا توجد أنشطة مسجّلة</div>';
+      return;
+    }
+
+    feed.innerHTML = activities.map(a => `
+      <div class="activity-item">
+        <div class="activity-icon-wrap" style="background:${a.color}22;color:${a.color}">
+          <span class="material-icons-round">${a.icon}</span>
+        </div>
+        <div class="activity-body">
+          <div class="activity-action">${a.action}</div>
+          <div class="activity-meta">${a.supplierName || ''} ${a.notes ? '— ' + a.notes : ''}</div>
+        </div>
+        <div class="activity-time">${a.timeFmt || ''}</div>
+      </div>`).join('');
+  },
+
+  // ── آخر الموردين ─────────────────────────────────────
+  _renderRecentSuppliers(suppliers) {
+    const container = document.getElementById('dash-recent-suppliers');
+    if (!container) return;
+
+    if (!suppliers || suppliers.length === 0) {
+      container.innerHTML = '<div class="activity-empty" style="padding:16px"><p>لا يوجد موردون مضافون</p></div>';
+      return;
+    }
+
+    container.innerHTML = suppliers.slice(0, 6).map(s => `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;transition:background var(--transition-fast)"
+           onmouseover="this.style.background='var(--bg-card-hover)'"
+           onmouseout="this.style.background=''"
+           onclick="APP.navigateTo('supplier-details',{supplierId:'${s.supplierId}'})">
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--cyan));
+                    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0">
+          ${(s.supplierName || '؟').charAt(0)}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            ${s.supplierName}
+          </div>
+          <div style="font-size:10px;color:var(--text-muted)">${s.region || '—'} — ${s.addedDateFmt || ''}</div>
+        </div>
+        <span class="badge" style="background:${s.statusBg || '#F3F4F6'};color:${s.statusColor || '#6B7280'};font-size:9px">
+          ${s.statusIcon || ''} ${s.status || '—'}
+        </span>
+      </div>`).join('');
+  },
+
+  // ── المخططات البيانية ────────────────────────────────
+  _renderCharts(charts) {
+    if (!window.google || !window.google.charts) {
+      google.charts.load('current', { packages: ['corechart', 'bar'], language: 'ar' });
+      google.charts.setOnLoadCallback(() => {
+        this._chartsLoaded = true;
+        this._drawAllCharts(charts);
+      });
+    } else {
+      this._drawAllCharts(charts);
+    }
+  },
+
+  _drawAllCharts(charts) {
+    const darkBg = 'transparent';
+    const textColor = '#94A3B8';
+    const baseOpts = {
+      backgroundColor: darkBg,
+      legend: { textStyle: { color: textColor, fontSize: 11 } },
+      tooltip: { isHtml: false },
+      fontName: 'Cairo',
+    };
+
+    // مخطط المنطقة (أعمدة)
+    if (charts.byRegion && charts.byRegion.labels.length > 0) {
+      const data = google.visualization.arrayToDataTable([
+        ['المنطقة', 'عدد الموردين', { role: 'style' }],
+        ...charts.byRegion.labels.map((l, i) => [l, charts.byRegion.data[i], charts.byRegion.colors[i]]),
+      ]);
+      new google.visualization.ColumnChart(document.getElementById('chart-region'))
+        .draw(data, { ...baseOpts, hAxis: { textStyle: { color: textColor, fontSize: 10 } }, vAxis: { textStyle: { color: textColor } }, legend: { position: 'none' }, chartArea: { width: '85%', height: '75%' } });
+    }
+
+    // مخطط التخصص (دائري)
+    if (charts.bySpecialty && charts.bySpecialty.labels.length > 0) {
+      const data = google.visualization.arrayToDataTable([
+        ['التخصص', 'العدد'],
+        ...charts.bySpecialty.labels.map((l, i) => [l, charts.bySpecialty.data[i]]),
+      ]);
+      new google.visualization.PieChart(document.getElementById('chart-specialty'))
+        .draw(data, { ...baseOpts, pieHole: 0.4, colors: charts.bySpecialty.colors, chartArea: { width: '95%', height: '85%' }, legend: { position: 'bottom', textStyle: { color: textColor, fontSize: 9 } } });
+    }
+
+    // مخطط الحالة (دائري)
+    if (charts.byStatus && charts.byStatus.labels.length > 0) {
+      const data = google.visualization.arrayToDataTable([
+        ['الحالة', 'العدد'],
+        ...charts.byStatus.labels.map((l, i) => [l, charts.byStatus.data[i]]),
+      ]);
+      new google.visualization.PieChart(document.getElementById('chart-status'))
+        .draw(data, { ...baseOpts, colors: charts.byStatus.colors, chartArea: { width: '95%', height: '80%' }, legend: { position: 'bottom', textStyle: { color: textColor, fontSize: 9 } } });
+    }
+
+    // مخطط الترند الشهري (خطي)
+    if (charts.monthlyTrend && charts.monthlyTrend.labels.length > 0) {
+      const data = google.visualization.arrayToDataTable([
+        ['الشهر', 'الموردون المضافون'],
+        ...charts.monthlyTrend.labels.map((l, i) => [l, charts.monthlyTrend.data[i]]),
+      ]);
+      new google.visualization.LineChart(document.getElementById('chart-trend'))
+        .draw(data, { ...baseOpts, colors: [charts.monthlyTrend.color], hAxis: { textStyle: { color: textColor, fontSize: 9 } }, vAxis: { textStyle: { color: textColor }, minValue: 0 }, lineWidth: 3, pointSize: 5, chartArea: { width: '85%', height: '75%' }, legend: { position: 'none' } });
+    }
+  },
+
+  // ── كليك على بطاقة KPI ───────────────────────────────
+  _onKPIClick(id) {
+    const navMap = {
+      'total':       () => APP.navigateTo('suppliers'),
+      'active':      () => APP.navigateTo('suppliers', { status: 'نشط' }),
+      'suspended':   () => APP.navigateTo('suppliers', { status: 'موقوف' }),
+      'expiredDocs': () => APP.navigateTo('alerts'),
+      'expiring7':   () => APP.navigateTo('alerts'),
+      'expiring30':  () => APP.navigateTo('alerts'),
+    };
+    if (navMap[id]) navMap[id]();
+  },
+
+  // ── عداد متحرك للأرقام ───────────────────────────────
+  _animateCounter(elId, targetVal) {
+    const el = document.getElementById(elId);
+    if (!el || !targetVal) { if (el) el.textContent = targetVal || 0; return; }
+
+    const duration = 1200;
+    const start    = performance.now();
+    const from     = 0;
+
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const ease     = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+      el.textContent = Math.round(from + (targetVal - from) * ease);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+
+};
+</script>

@@ -1,0 +1,665 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط صفحة التقارير
+   ═══════════════════════════════════════════ */
+
+/* شبكة بطاقات التقارير */
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+/* بطاقة التقرير */
+.report-card {
+  background: var(--bg-card); border: 1px solid var(--border-card);
+  border-radius: var(--border-radius-lg); overflow: hidden;
+  transition: all var(--transition); cursor: pointer; position: relative;
+}
+.report-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--border-active); }
+.report-card.selected { border-color: var(--primary-light); box-shadow: 0 0 0 2px var(--primary-glow); }
+
+.report-card-header {
+  padding: 18px 16px 14px; position: relative;
+  background: linear-gradient(135deg, var(--rc-from, rgba(30,64,175,0.1)), var(--rc-to, rgba(6,182,212,0.05)));
+}
+.report-card-icon {
+  width: 48px; height: 48px; border-radius: 14px; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--rc-gradient, linear-gradient(135deg, var(--primary), var(--cyan)));
+  box-shadow: 0 4px 12px var(--rc-shadow, rgba(30,64,175,0.3));
+}
+.report-card-icon .material-icons-round { font-size: 24px !important; color: #fff; }
+
+.report-card-title { font-size: 14px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px; }
+.report-card-desc  { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+
+.report-card-footer {
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px;
+}
+.report-card-footer .btn { flex: 1; justify-content: center; font-size: 12px; }
+
+/* شارة نوع التقرير */
+.report-type-badge {
+  position: absolute; top: 12px; left: 12px;
+  font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+}
+
+/* لوحة خيارات التقرير */
+.report-options-panel {
+  background: var(--bg-card); border: 1px solid var(--border-card);
+  border-radius: var(--border-radius-lg); padding: 20px;
+  margin-bottom: 20px; display: none; animation: fadeSlideIn 0.3s ease;
+}
+.report-options-panel.open { display: block; }
+.report-options-title {
+  font-size: 14px; font-weight: 800; color: var(--text-primary);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+}
+.report-options-title .material-icons-round { color: var(--primary-light); }
+
+/* معاينة التقرير */
+.report-preview-table {
+  width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px;
+}
+.report-preview-table thead th {
+  background: rgba(30,64,175,0.2); color: var(--text-accent);
+  padding: 10px 12px; text-align: right; font-weight: 700;
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.report-preview-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
+.report-preview-table tbody tr:hover { background: var(--bg-card-hover); }
+.report-preview-table tbody td { padding: 9px 12px; color: var(--text-primary); vertical-align: middle; }
+
+/* تاريخ آخر تقرير */
+.last-report-badge {
+  font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;
+}
+.last-report-badge .material-icons-round { font-size: 12px !important; }
+
+/* بطاقة الجدولة التلقائية */
+.schedule-card {
+  background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2);
+  border-radius: var(--border-radius-lg); padding: 20px;
+}
+.schedule-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.schedule-header .material-icons-round { color: #A78BFA; font-size: 22px !important; }
+.schedule-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.schedule-sub   { font-size: 11px; color: var(--text-muted); }
+
+.schedule-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.schedule-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border); cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.schedule-option:hover { border-color: rgba(124,58,237,0.4); background: rgba(124,58,237,0.05); }
+.schedule-option.active { border-color: #7C3AED; background: rgba(124,58,237,0.12); }
+.schedule-option-label { font-size: 12px; font-weight: 600; }
+.schedule-option-sub   { font-size: 10px; color: var(--text-muted); }
+
+@media (max-width: 768px) {
+  .reports-grid { grid-template-columns: 1fr; }
+  .report-options-panel .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- رأس الصفحة                               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-page-header">
+  <h2 style="font-size:var(--font-size-xl);font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px">
+    <span class="material-icons-round" style="color:var(--primary-light);font-size:26px!important">bar_chart</span>
+    التقارير
+  </h2>
+  <button class="btn btn-ghost btn-sm" onclick="REPORTS.closeOptions()">
+    <span class="material-icons-round">close</span> إغلاق الخيارات
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- بطاقات التقارير الستة                   -->
+<!-- ══════════════════════════════════════════ -->
+<div class="reports-grid">
+
+  <!-- تقرير الموردين الكامل -->
+  <div class="report-card" id="rc-all" onclick="REPORTS.select('all')">
+    <div class="report-card-header"
+      style="--rc-from:rgba(30,64,175,0.12);--rc-to:rgba(6,182,212,0.06)">
+      <span class="report-type-badge" style="background:rgba(59,130,246,0.15);color:var(--primary-light)">Excel / PDF</span>
+      <div class="report-card-icon"
+        style="--rc-gradient:linear-gradient(135deg,#1E40AF,#3B82F6);--rc-shadow:rgba(30,64,175,0.3)">
+        <span class="material-icons-round">groups</span>
+      </div>
+      <div class="report-card-title">قائمة الموردين الكاملة</div>
+      <div class="report-card-desc">تقرير شامل بجميع الموردين وبياناتهم الكاملة مع حالة كل وثيقة</div>
+    </div>
+    <div class="report-card-footer">
+      <button class="btn btn-outline-primary" onclick="event.stopPropagation();REPORTS.generate('all','excel')">
+        <span class="material-icons-round">table_view</span> Excel
+      </button>
+      <button class="btn btn-ghost" onclick="event.stopPropagation();REPORTS.generate('all','pdf')">
+        <span class="material-icons-round">picture_as_pdf</span> PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- تقرير الوثائق المنتهية -->
+  <div class="report-card" id="rc-expired" onclick="REPORTS.select('expired')">
+    <div class="report-card-header"
+      style="--rc-from:rgba(220,38,38,0.12);--rc-to:rgba(239,68,68,0.04)">
+      <span class="report-type-badge" style="background:rgba(220,38,38,0.15);color:var(--danger)">عاجل</span>
+      <div class="report-card-icon"
+        style="--rc-gradient:linear-gradient(135deg,#DC2626,#EF4444);--rc-shadow:rgba(220,38,38,0.3)">
+        <span class="material-icons-round">dangerous</span>
+      </div>
+      <div class="report-card-title">الوثائق المنتهية والحرجة</div>
+      <div class="report-card-desc">قائمة بجميع الوثائق المنتهية وتلك التي تنتهي خلال 30 يوماً</div>
+    </div>
+    <div class="report-card-footer">
+      <button class="btn btn-danger" onclick="event.stopPropagation();REPORTS.generate('expired','excel')">
+        <span class="material-icons-round">table_view</span> Excel
+      </button>
+      <button class="btn btn-ghost" onclick="event.stopPropagation();REPORTS.generate('expired','pdf')">
+        <span class="material-icons-round">picture_as_pdf</span> PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- تقرير حسب المنطقة -->
+  <div class="report-card" id="rc-region" onclick="REPORTS.select('region')">
+    <div class="report-card-header"
+      style="--rc-from:rgba(6,182,212,0.12);--rc-to:rgba(6,182,212,0.04)">
+      <span class="report-type-badge" style="background:rgba(6,182,212,0.15);color:var(--cyan)">تحليلي</span>
+      <div class="report-card-icon"
+        style="--rc-gradient:linear-gradient(135deg,#0284C7,#06B6D4);--rc-shadow:rgba(6,182,212,0.3)">
+        <span class="material-icons-round">map</span>
+      </div>
+      <div class="report-card-title">التوزيع الجغرافي</div>
+      <div class="report-card-desc">تحليل توزيع الموردين حسب المنطقة الجغرافية مع إحصاءات مفصّلة</div>
+    </div>
+    <div class="report-card-footer">
+      <button class="btn btn-outline-primary" onclick="event.stopPropagation();REPORTS.generate('region','excel')">
+        <span class="material-icons-round">table_view</span> Excel
+      </button>
+      <button class="btn btn-ghost" onclick="event.stopPropagation();REPORTS.generate('region','pdf')">
+        <span class="material-icons-round">picture_as_pdf</span> PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- تقرير حسب التخصص -->
+  <div class="report-card" id="rc-specialty" onclick="REPORTS.select('specialty')">
+    <div class="report-card-header"
+      style="--rc-from:rgba(124,58,237,0.12);--rc-to:rgba(124,58,237,0.04)">
+      <span class="report-type-badge" style="background:rgba(124,58,237,0.15);color:#A78BFA">تحليلي</span>
+      <div class="report-card-icon"
+        style="--rc-gradient:linear-gradient(135deg,#7C3AED,#8B5CF6);--rc-shadow:rgba(124,58,237,0.3)">
+        <span class="material-icons-round">category</span>
+      </div>
+      <div class="report-card-title">التوزيع حسب التخصص</div>
+      <div class="report-card-desc">تحليل توزيع الموردين حسب فئات ونوع التخصص</div>
+    </div>
+    <div class="report-card-footer">
+      <button class="btn btn-outline-primary" onclick="event.stopPropagation();REPORTS.generate('specialty','excel')">
+        <span class="material-icons-round">table_view</span> Excel
+      </button>
+      <button class="btn btn-ghost" onclick="event.stopPropagation();REPORTS.generate('specialty','pdf')">
+        <span class="material-icons-round">picture_as_pdf</span> PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- تقرير حالة الموردين -->
+  <div class="report-card" id="rc-status" onclick="REPORTS.select('status')">
+    <div class="report-card-header"
+      style="--rc-from:rgba(22,163,74,0.12);--rc-to:rgba(22,163,74,0.04)">
+      <span class="report-type-badge" style="background:rgba(22,163,74,0.15);color:var(--success)">تشغيلي</span>
+      <div class="report-card-icon"
+        style="--rc-gradient:linear-gradient(135deg,#16A34A,#22C55E);--rc-shadow:rgba(22,163,74,0.3)">
+        <span class="material-icons-round">info</span>
+      </div>
+      <div class="report-card-title">حالة الموردين</div>
+      <div class="report-card-desc">قائمة الموردين مصنّفة حسب الحالة: نشط / موقوف / تحت المراجعة</div>
+    </div>
+    <div class="report-card-footer">
+      <button class="btn btn-success" onclick="event.stopPropagation();REPORTS.generate('status','excel')">
+        <span class="material-icons-round">table_view</span> Excel
+      </button>
+      <button class="btn btn-ghost" onclick="event.stopPropagation();REPORTS.generate('status','pdf')">
+        <span class="material-icons-round">picture_as_pdf</span> PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- تقرير مخصص -->
+  <div class="report-card" id="rc-custom" onclick="REPORTS.select('custom')">
+    <div class="report-card-header"
+      style="--rc-from:rgba(217,119,6,0.12);--rc-to:rgba(217,119,6,0.04)">
+      <span class="report-type-badge" style="background:rgba(217,119,6,0.15);color:var(--warning)">مخصص</span>
+      <div class="report-card-icon"
+        style="--rc-gradient:linear-gradient(135deg,#D97706,#F59E0B);--rc-shadow:rgba(217,119,6,0.3)">
+        <span class="material-icons-round">tune</span>
+      </div>
+      <div class="report-card-title">تقرير مخصص</div>
+      <div class="report-card-desc">اختر الأعمدة والفلاتر وخصص التقرير حسب احتياجك</div>
+    </div>
+    <div class="report-card-footer">
+      <button class="btn btn-outline-primary" onclick="event.stopPropagation();REPORTS.select('custom')">
+        <span class="material-icons-round">settings</span> تخصيص
+      </button>
+    </div>
+  </div>
+
+</div><!-- /.reports-grid -->
+
+<!-- ══════════════════════════════════════════ -->
+<!-- لوحة خيارات التقرير (تظهر عند الاختيار) -->
+<!-- ══════════════════════════════════════════ -->
+<div class="report-options-panel" id="report-options-panel">
+
+  <div class="report-options-title">
+    <span class="material-icons-round">settings</span>
+    <span id="report-options-title-text">خيارات التقرير</span>
+  </div>
+
+  <div class="form-grid">
+
+    <!-- فلتر المنطقة -->
+    <div class="form-group">
+      <label class="form-label" for="rpt-region">
+        <span class="material-icons-round">map</span> المنطقة
+      </label>
+      <select id="rpt-region" class="form-control form-select">
+        <option value="الكل">كل المناطق</option>
+      </select>
+    </div>
+
+    <!-- فلتر الحالة -->
+    <div class="form-group">
+      <label class="form-label" for="rpt-status">
+        <span class="material-icons-round">info</span> الحالة
+      </label>
+      <select id="rpt-status" class="form-control form-select">
+        <option value="الكل">كل الحالات</option>
+        <option value="نشط">نشط</option>
+        <option value="موقوف">موقوف</option>
+        <option value="تحت المراجعة">تحت المراجعة</option>
+        <option value="مستندات منتهية">مستندات منتهية</option>
+      </select>
+    </div>
+
+    <!-- فلتر الوثائق -->
+    <div class="form-group" id="rpt-doc-filter-wrap">
+      <label class="form-label" for="rpt-doc-expiry">
+        <span class="material-icons-round">event</span> صلاحية الوثائق
+      </label>
+      <select id="rpt-doc-expiry" class="form-control form-select">
+        <option value="الكل">الكل</option>
+        <option value="منتهية">منتهية فقط</option>
+        <option value="خلال 7 أيام">تنتهي خلال 7 أيام</option>
+        <option value="خلال 30 يوم">تنتهي خلال 30 يوم</option>
+        <option value="سارية">سارية الصلاحية</option>
+      </select>
+    </div>
+
+    <!-- ترتيب التقرير -->
+    <div class="form-group">
+      <label class="form-label" for="rpt-sort">
+        <span class="material-icons-round">sort</span> ترتيب حسب
+      </label>
+      <select id="rpt-sort" class="form-control form-select">
+        <option value="serial">رقم التسلسل</option>
+        <option value="supplierName">اسم المورد</option>
+        <option value="region">المنطقة</option>
+        <option value="commercialRegDaysLeft">أيام انتهاء السجل</option>
+        <option value="status">الحالة</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- خيارات الأعمدة (للتقرير المخصص) -->
+  <div id="custom-columns-wrap" style="display:none;margin-top:16px">
+    <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:10px">
+      <span class="material-icons-round" style="font-size:14px!important;vertical-align:middle">view_column</span>
+      اختر الأعمدة المطلوبة في التقرير:
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px" id="columns-checkboxes">
+      <!-- تُولَّد ديناميكياً -->
+    </div>
+  </div>
+
+  <!-- معاينة وأزرار التصدير -->
+  <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-ghost" onclick="REPORTS.previewReport()">
+      <span class="material-icons-round">preview</span> معاينة (أول 10 صفوف)
+    </button>
+    <button class="btn btn-primary" onclick="REPORTS.generate(REPORTS._selected,'excel')">
+      <span class="material-icons-round">table_view</span> تصدير Excel
+    </button>
+    <button class="btn btn-ghost" onclick="REPORTS.generate(REPORTS._selected,'pdf')">
+      <span class="material-icons-round">picture_as_pdf</span> تصدير PDF
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="REPORTS.closeOptions()" style="margin-right:auto">
+      <span class="material-icons-round">close</span> إغلاق
+    </button>
+  </div>
+
+  <!-- منطقة معاينة البيانات -->
+  <div id="report-preview-area" style="margin-top:16px;display:none">
+    <div style="font-size:12px;font-weight:700;color:var(--text-accent);margin-bottom:8px">
+      معاينة (أول 10 صفوف):
+    </div>
+    <div class="table-container" style="max-height:320px;overflow-y:auto">
+      <table class="report-preview-table" id="report-preview-table">
+        <thead id="report-preview-thead"></thead>
+        <tbody id="report-preview-tbody"></tbody>
+      </table>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);margin-top:8px" id="report-preview-total"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- الجدولة التلقائية للتقارير              -->
+<!-- ══════════════════════════════════════════ -->
+<div class="schedule-card">
+  <div class="schedule-header">
+    <span class="material-icons-round">schedule_send</span>
+    <div>
+      <div class="schedule-title">جدولة التقارير التلقائية</div>
+      <div class="schedule-sub">إرسال تقارير دورية تلقائياً إلى البريد الإلكتروني</div>
+    </div>
+  </div>
+
+  <div class="form-grid" style="margin-bottom:16px">
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="sch-email">
+        <span class="material-icons-round">email</span> البريد الإلكتروني
+      </label>
+      <input type="email" id="sch-email" class="form-control" placeholder="example@company.com" dir="ltr">
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="sch-report-type">
+        <span class="material-icons-round">description</span> نوع التقرير
+      </label>
+      <select id="sch-report-type" class="form-control form-select">
+        <option value="expired">الوثائق المنتهية والحرجة</option>
+        <option value="all">قائمة الموردين الكاملة</option>
+        <option value="status">حالة الموردين</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="schedule-options">
+
+    <label class="schedule-option" id="sch-opt-daily" onclick="REPORTS.setSchedule('daily')">
+      <input type="radio" name="schedule-freq" value="daily" style="cursor:pointer">
+      <span class="material-icons-round" style="color:var(--primary-light)">today</span>
+      <div>
+        <div class="schedule-option-label">يومياً</div>
+        <div class="schedule-option-sub">كل يوم عمل صباحاً</div>
+      </div>
+    </label>
+
+    <label class="schedule-option active" id="sch-opt-weekly" onclick="REPORTS.setSchedule('weekly')">
+      <input type="radio" name="schedule-freq" value="weekly" checked style="cursor:pointer">
+      <span class="material-icons-round" style="color:var(--cyan)">date_range</span>
+      <div>
+        <div class="schedule-option-label">أسبوعياً</div>
+        <div class="schedule-option-sub">كل يوم الأحد</div>
+      </div>
+    </label>
+
+    <label class="schedule-option" id="sch-opt-monthly" onclick="REPORTS.setSchedule('monthly')">
+      <input type="radio" name="schedule-freq" value="monthly" style="cursor:pointer">
+      <span class="material-icons-round" style="color:var(--purple)">calendar_month</span>
+      <div>
+        <div class="schedule-option-label">شهرياً</div>
+        <div class="schedule-option-sub">أول يوم من كل شهر</div>
+      </div>
+    </label>
+
+  </div>
+
+  <button class="btn btn-primary w-100" onclick="REPORTS.saveSchedule()">
+    <span class="material-icons-round">schedule_send</span>
+    حفظ الجدولة التلقائية
+  </button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق صفحة التقارير
+// ══════════════════════════════════════════════
+const REPORTS = {
+
+  _selected:  null,
+  _schedule:  'weekly',
+  _config:    null,
+
+  // الأعمدة المتاحة للتقرير المخصص
+  _allColumns: [
+    { key:'serial',              label:'م',                default:true  },
+    { key:'supplierId',          label:'كود المورد',        default:true  },
+    { key:'supplierName',        label:'اسم المورد',        default:true  },
+    { key:'specialtyCategory',   label:'فئة التخصص',       default:true  },
+    { key:'specialtyType',       label:'نوع التخصص',       default:false },
+    { key:'region',              label:'المنطقة',           default:true  },
+    { key:'phone',               label:'الهاتف',            default:true  },
+    { key:'address',             label:'العنوان',           default:false },
+    { key:'status',              label:'الحالة',            default:true  },
+    { key:'commercialRegNo',     label:'السجل التجاري',    default:true  },
+    { key:'commercialRegExpiry', label:'انتهاء السجل',     default:true  },
+    { key:'taxCardNo',           label:'البطاقة الضريبية', default:false },
+    { key:'taxCardExpiry',       label:'انتهاء البطاقة',   default:false },
+    { key:'vatRegistered',       label:'VAT',               default:false },
+    { key:'iban',                label:'IBAN',              default:false },
+    { key:'bankName',            label:'البنك',             default:false },
+    { key:'addedDate',           label:'تاريخ الإضافة',    default:false },
+    { key:'addedBy',             label:'أُضيف بواسطة',     default:false },
+  ],
+
+  /**
+   * تهيئة الصفحة
+   */
+  init(config) {
+    this._config = config || {};
+    this._populateRegionFilter();
+    this._buildColumnCheckboxes();
+  },
+
+  _populateRegionFilter() {
+    const sel = document.getElementById('rpt-region');
+    if (!sel || !this._config.regions) return;
+    this._config.regions.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r; opt.textContent = r; sel.appendChild(opt);
+    });
+  },
+
+  _buildColumnCheckboxes() {
+    const wrap = document.getElementById('columns-checkboxes');
+    if (!wrap) return;
+    wrap.innerHTML = this._allColumns.map(col => `
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;
+        padding:5px 10px;border-radius:var(--border-radius-sm);
+        border:1px solid var(--border);background:var(--bg-card);transition:all var(--transition-fast)"
+        onmouseover="this.style.borderColor='var(--primary-light)'" onmouseout="this.style.borderColor='var(--border)'">
+        <input type="checkbox" name="rpt-col" value="${col.key}" ${col.default ? 'checked' : ''} style="cursor:pointer">
+        ${col.label}
+      </label>`).join('');
+  },
+
+  // ── اختيار نوع التقرير ───────────────────────────────
+  select(type) {
+    this._selected = type;
+
+    // تحديث حالة البطاقات
+    document.querySelectorAll('.report-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById(`rc-${type}`)?.classList.add('selected');
+
+    // عنوان اللوحة
+    const titles = {
+      all:      'قائمة الموردين الكاملة',
+      expired:  'الوثائق المنتهية والحرجة',
+      region:   'التوزيع الجغرافي',
+      specialty:'التوزيع حسب التخصص',
+      status:   'حالة الموردين',
+      custom:   'تقرير مخصص',
+    };
+    const titleEl = document.getElementById('report-options-title-text');
+    if (titleEl) titleEl.textContent = '⚙️ ' + (titles[type] || 'خيارات التقرير');
+
+    // إظهار/إخفاء خيارات مخصصة
+    const customWrap = document.getElementById('custom-columns-wrap');
+    if (customWrap) customWrap.style.display = type === 'custom' ? 'block' : 'none';
+
+    // إخفاء المعاينة
+    const prevArea = document.getElementById('report-preview-area');
+    if (prevArea) prevArea.style.display = 'none';
+
+    // فتح اللوحة
+    document.getElementById('report-options-panel')?.classList.add('open');
+
+    // تمرير للوحة الخيارات
+    document.getElementById('report-options-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+
+  closeOptions() {
+    document.getElementById('report-options-panel')?.classList.remove('open');
+    document.querySelectorAll('.report-card').forEach(c => c.classList.remove('selected'));
+    this._selected = null;
+  },
+
+  // ── معاينة التقرير ────────────────────────────────────
+  previewReport() {
+    if (!this._selected) { APP.showToast('تنبيه', 'يرجى اختيار نوع التقرير أولاً', 'warning'); return; }
+    APP.showGlobalLoader('جارٍ تجهيز المعاينة...');
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        APP.hideGlobalLoader();
+        if (r && r.success) {
+          this._renderPreview(r.headers, r.rows, r.total);
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشلت المعاينة', 'error');
+        }
+      })
+      .withFailureHandler(() => { APP.hideGlobalLoader(); APP.showToast('خطأ', 'تعذّرت المعاينة', 'error'); })
+      .handleRequest(this._buildParams('preview'));
+  },
+
+  _renderPreview(headers, rows, total) {
+    const area    = document.getElementById('report-preview-area');
+    const thead   = document.getElementById('report-preview-thead');
+    const tbody   = document.getElementById('report-preview-tbody');
+    const totalEl = document.getElementById('report-preview-total');
+    if (!area || !thead || !tbody) return;
+
+    thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+    tbody.innerHTML = rows.map(row =>
+      `<tr>${row.map(cell => `<td>${cell ?? '—'}</td>`).join('')}</tr>`
+    ).join('');
+
+    if (totalEl) totalEl.textContent = `إجمالي النتائج: ${total} سجل — يتم عرض أول 10 فقط`;
+    area.style.display = 'block';
+    area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  },
+
+  // ── توليد وتصدير التقرير ─────────────────────────────
+  generate(type, format) {
+    const reportType = type || this._selected;
+    if (!reportType) { APP.showToast('تنبيه', 'يرجى اختيار نوع التقرير أولاً', 'warning'); return; }
+
+    APP.showGlobalLoader(`جارٍ إنشاء تقرير ${format === 'excel' ? 'Excel' : 'PDF'}...`);
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        APP.hideGlobalLoader();
+        if (r && r.success) {
+          APP.showToast('تم الإنشاء', `تم إنشاء ${r.filename || 'التقرير'} بنجاح`, 'success');
+          window.open(r.url, '_blank');
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشل إنشاء التقرير', 'error');
+        }
+      })
+      .withFailureHandler(() => { APP.hideGlobalLoader(); APP.showToast('خطأ', 'تعذّر إنشاء التقرير', 'error'); })
+      .handleRequest(this._buildParams(format, reportType));
+  },
+
+  // ── بناء معاملات الطلب ───────────────────────────────
+  _buildParams(format, type) {
+    const params = {
+      action:    'generateReport',
+      reportType: type || this._selected,
+      format,
+      filters: {
+        region:    document.getElementById('rpt-region')?.value    || 'الكل',
+        status:    document.getElementById('rpt-status')?.value    || 'الكل',
+        docExpiry: document.getElementById('rpt-doc-expiry')?.value || 'الكل',
+        sortBy:    document.getElementById('rpt-sort')?.value      || 'serial',
+      },
+    };
+
+    // أعمدة التقرير المخصص
+    if (this._selected === 'custom' || type === 'custom') {
+      params.columns = Array.from(
+        document.querySelectorAll('input[name="rpt-col"]:checked')
+      ).map(cb => cb.value);
+    }
+
+    return params;
+  },
+
+  // ── الجدولة التلقائية ────────────────────────────────
+  setSchedule(freq) {
+    this._schedule = freq;
+    ['daily','weekly','monthly'].forEach(f => {
+      document.getElementById(`sch-opt-${f}`)?.classList.toggle('active', f === freq);
+    });
+  },
+
+  saveSchedule() {
+    const email = document.getElementById('sch-email')?.value?.trim();
+    const type  = document.getElementById('sch-report-type')?.value;
+
+    if (!email) {
+      APP.showToast('تنبيه', 'يرجى إدخال البريد الإلكتروني', 'warning');
+      document.getElementById('sch-email')?.focus();
+      return;
+    }
+
+    if (!email.includes('@')) {
+      APP.showToast('خطأ', 'البريد الإلكتروني غير صحيح', 'error');
+      return;
+    }
+
+    APP.showGlobalLoader('جارٍ حفظ الجدولة...');
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        APP.hideGlobalLoader();
+        if (r && r.success) {
+          APP.showToast('تم الحفظ', `سيتم إرسال التقرير ${this._schedule === 'daily' ? 'يومياً' : this._schedule === 'weekly' ? 'أسبوعياً' : 'شهرياً'} إلى ${email}`, 'success');
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشل حفظ الجدولة', 'error');
+        }
+      })
+      .withFailureHandler(() => { APP.hideGlobalLoader(); APP.showToast('خطأ', 'تعذّر حفظ الجدولة', 'error'); })
+      .handleRequest({ action: 'saveReportSchedule', email, reportType: type, frequency: this._schedule });
+  },
+
+};
+</script>

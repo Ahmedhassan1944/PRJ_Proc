@@ -1,0 +1,404 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط القائمة الجانبية
+   ═══════════════════════════════════════════ */
+
+/* شعار التطبيق */
+.sidebar-brand {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+.sidebar-brand:hover { background: rgba(255,255,255,0.03); }
+
+.brand-icon-wrap {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(30,64,175,0.4);
+}
+.brand-icon-wrap .material-icons-round { font-size: 22px !important; color: #fff; }
+
+.brand-text { flex: 1; min-width: 0; }
+.brand-name {
+  font-size: 13px; font-weight: 800; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.2; margin-bottom: 2px;
+}
+.brand-company {
+  font-size: 10px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* مؤشر KPI في الجانبية */
+.sidebar-kpi {
+  margin: 12px 12px 4px;
+  padding: 12px 14px;
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.25);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.sidebar-kpi:hover {
+  background: rgba(124,58,237,0.2);
+  border-color: rgba(124,58,237,0.5);
+  transform: translateX(-2px);
+}
+.sidebar-kpi-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.sidebar-kpi-header .material-icons-round { font-size: 16px !important; color: #A78BFA; }
+.sidebar-kpi-label { font-size: 10px; font-weight: 700; color: #A78BFA; text-transform: uppercase; letter-spacing: 0.5px; }
+.sidebar-kpi-value {
+  font-size: 26px; font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.sidebar-kpi-sub { font-size: 10px; color: var(--text-muted); }
+.sidebar-kpi-bar {
+  height: 3px; background: rgba(255,255,255,0.1);
+  border-radius: 99px; margin-top: 8px; overflow: hidden;
+}
+.sidebar-kpi-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #7C3AED, #A78BFA);
+  transition: width 1s ease;
+}
+
+/* عنوان مجموعة */
+.nav-group-title {
+  padding: 14px 16px 6px;
+  font-size: 10px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  user-select: none;
+}
+
+/* عنصر التنقل */
+.nav-item {
+  margin: 1px 8px;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
+}
+
+.nav-link {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: var(--border-radius-sm);
+  transition: all var(--transition-fast);
+  position: relative;
+  user-select: none;
+  text-decoration: none;
+}
+.nav-link:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-primary);
+}
+.nav-link.active {
+  background: linear-gradient(135deg, rgba(30,64,175,0.25), rgba(59,130,246,0.15));
+  color: var(--primary-light);
+  border: 1px solid rgba(59,130,246,0.2);
+}
+.nav-link.active .nav-icon { color: var(--primary-light); }
+
+/* خط نشط جانبي */
+.nav-link.active::after {
+  content: '';
+  position: absolute; right: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 99px;
+  background: var(--primary-light);
+}
+
+.nav-icon { font-size: 20px !important; flex-shrink: 0; transition: color var(--transition-fast); }
+.nav-label { font-size: 13px; font-weight: 600; flex: 1; }
+
+/* شارة العداد */
+.nav-badge {
+  min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 99px; background: var(--danger);
+  color: #fff; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  flex-shrink: 0;
+}
+.nav-badge.hidden { display: none; }
+.nav-badge--warning { background: var(--warning); }
+@keyframes badgePop {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+/* فاصل */
+.nav-divider {
+  height: 1px; background: var(--border);
+  margin: 8px 16px;
+}
+
+/* منطقة المستخدم في الأسفل */
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 12px;
+  flex-shrink: 0;
+}
+
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.user-card:hover { background: rgba(255,255,255,0.04); }
+
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name  {
+  font-size: 12px; font-weight: 700; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-role  { font-size: 10px; color: var(--text-muted); }
+
+.user-menu-btn {
+  width: 28px; height: 28px; border-radius: var(--border-radius-sm);
+  background: transparent; border: none; color: var(--text-muted);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-fast); flex-shrink: 0;
+  font-family: var(--font-main);
+}
+.user-menu-btn:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- شعار التطبيق والشركة                     -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sidebar-brand" onclick="APP.navigateTo('dashboard')" role="button" aria-label="لوحة التحكم">
+  <div class="brand-icon-wrap">
+    <span class="material-icons-round">inventory_2</span>
+  </div>
+  <div class="brand-text">
+    <div class="brand-name" id="sidebar-app-name">نظام إدارة الموردين</div>
+    <div class="brand-company" id="sidebar-company-name">جارٍ التحميل...</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- مؤشر KPI — وثائق تنتهي خلال 30 يوماً    -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sidebar-kpi" id="sidebar-kpi-widget" onclick="APP.navigateTo('alerts')" title="عرض تفاصيل التنبيهات">
+  <div class="sidebar-kpi-header">
+    <span class="material-icons-round">event</span>
+    <span class="sidebar-kpi-label">تنتهي خلال 30 يوماً</span>
+  </div>
+  <div class="sidebar-kpi-value" id="sidebar-kpi-count">—</div>
+  <div class="sidebar-kpi-sub" id="sidebar-kpi-sub">جارٍ التحميل...</div>
+  <div class="sidebar-kpi-bar">
+    <div class="sidebar-kpi-fill" id="sidebar-kpi-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- عناصر التنقل الرئيسية                    -->
+<!-- ══════════════════════════════════════════ -->
+<nav role="navigation" aria-label="القائمة الرئيسية">
+
+  <div class="nav-group-title">القائمة الرئيسية</div>
+
+  <!-- لوحة التحكم -->
+  <div class="nav-item">
+    <div class="nav-link active" id="nav-dashboard" onclick="APP.navigateTo('dashboard')" role="button" aria-label="لوحة التحكم" tabindex="0">
+      <span class="material-icons-round nav-icon">dashboard</span>
+      <span class="nav-label">لوحة التحكم</span>
+    </div>
+  </div>
+
+  <!-- الموردون -->
+  <div class="nav-item">
+    <div class="nav-link" id="nav-suppliers" onclick="APP.navigateTo('suppliers')" role="button" aria-label="الموردون" tabindex="0">
+      <span class="material-icons-round nav-icon">groups</span>
+      <span class="nav-label">الموردون</span>
+      <span class="nav-badge hidden" id="badge-suppliers">0</span>
+    </div>
+  </div>
+
+  <!-- إضافة مورد جديد -->
+  <div class="nav-item">
+    <div class="nav-link" id="nav-supplier-form" onclick="APP.navigateTo('supplier-form', {mode:'add'})" role="button" aria-label="إضافة مورد" tabindex="0">
+      <span class="material-icons-round nav-icon">person_add</span>
+      <span class="nav-label">إضافة مورد</span>
+    </div>
+  </div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-group-title">المتابعة والتنبيهات</div>
+
+  <!-- التنبيهات -->
+  <div class="nav-item">
+    <div class="nav-link" id="nav-alerts" onclick="APP.navigateTo('alerts')" role="button" aria-label="مركز التنبيهات" tabindex="0">
+      <span class="material-icons-round nav-icon">notifications_active</span>
+      <span class="nav-label">مركز التنبيهات</span>
+      <span class="nav-badge hidden" id="badge-alerts">0</span>
+    </div>
+  </div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-group-title">التحليل والتقارير</div>
+
+  <!-- التقارير -->
+  <div class="nav-item">
+    <div class="nav-link" id="nav-reports" onclick="APP.navigateTo('reports')" role="button" aria-label="التقارير" tabindex="0">
+      <span class="material-icons-round nav-icon">bar_chart</span>
+      <span class="nav-label">التقارير</span>
+    </div>
+  </div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-group-title">النظام</div>
+
+  <!-- الإعدادات -->
+  <div class="nav-item">
+    <div class="nav-link" id="nav-settings" onclick="APP.navigateTo('settings')" role="button" aria-label="الإعدادات" tabindex="0">
+      <span class="material-icons-round nav-icon">settings</span>
+      <span class="nav-label">الإعدادات</span>
+    </div>
+  </div>
+
+</nav>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- معلومات المستخدم في أسفل القائمة        -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sidebar-footer">
+  <div class="user-card" title="معلومات المستخدم">
+    <div class="user-avatar" id="sidebar-user-avatar">م</div>
+    <div class="user-info">
+      <div class="user-name"  id="sidebar-user-name">جارٍ التحميل...</div>
+      <div class="user-role">مستخدم النظام</div>
+    </div>
+    <button class="user-menu-btn" onclick="APP.navigateTo('settings')" title="الإعدادات" aria-label="الإعدادات">
+      <span class="material-icons-round" style="font-size:18px!important">settings</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  // ── تهيئة القائمة الجانبية ──────────────────────────────
+  // تُستدعى من APP.init() بعد تحميل بيانات لوحة التحكم
+
+  /**
+   * تحديث بيانات القائمة الجانبية
+   * @param {Object} config - إعدادات التطبيق
+   * @param {Object} dashData - بيانات لوحة التحكم
+   */
+  function SIDEBAR_update(config, dashData) {
+    // ── اسم التطبيق والشركة ──────────────────────────────
+    const appNameEl    = document.getElementById('sidebar-app-name');
+    const companyEl    = document.getElementById('sidebar-company-name');
+    if (appNameEl)  appNameEl.textContent  = config.appName    || 'نظام إدارة الموردين';
+    if (companyEl)  companyEl.textContent  = config.companyName || '—';
+
+    // ── معلومات المستخدم ─────────────────────────────────
+    if (config.currentUser) {
+      const nameEl   = document.getElementById('sidebar-user-name');
+      const avatarEl = document.getElementById('sidebar-user-avatar');
+      const name     = config.currentUser.name || 'مستخدم';
+      if (nameEl)   nameEl.textContent   = name;
+      if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
+    }
+
+    if (!dashData) return;
+
+    // ── مؤشر KPI الـ30 يوم ───────────────────────────────
+    const exp30    = dashData.expiringIn30 || {};
+    const kpiCount = document.getElementById('sidebar-kpi-count');
+    const kpiSub   = document.getElementById('sidebar-kpi-sub');
+    const kpiFill  = document.getElementById('sidebar-kpi-fill');
+
+    if (kpiCount) kpiCount.textContent = exp30.total !== undefined ? exp30.total : '—';
+    if (kpiSub) {
+      const critical = exp30.critical || 0;
+      kpiSub.textContent = critical > 0
+        ? `منها ${critical} حرجة — انقر للتفاصيل`
+        : 'انقر لعرض التفاصيل';
+    }
+    if (kpiFill) {
+      const pct = exp30.percentage || 0;
+      setTimeout(() => { kpiFill.style.width = Math.min(pct, 100) + '%'; }, 500);
+    }
+
+    // ── شارة التنبيهات ────────────────────────────────────
+    const alertsData = dashData.kpiCards || [];
+    const expiredCard = alertsData.find(k => k.id === 'expiredDocs');
+    const alertCount  = expiredCard ? expiredCard.value : 0;
+
+    const alertBadge = document.getElementById('badge-alerts');
+    if (alertBadge) {
+      if (alertCount > 0) {
+        alertBadge.textContent = alertCount > 99 ? '99+' : alertCount;
+        alertBadge.classList.remove('hidden');
+      } else {
+        alertBadge.classList.add('hidden');
+      }
+    }
+
+    // ── شارة الموردين (الإجمالي) ─────────────────────────
+    const supplierBadge = document.getElementById('badge-suppliers');
+    if (supplierBadge && dashData.totalSuppliers > 0) {
+      supplierBadge.textContent = dashData.totalSuppliers;
+      supplierBadge.classList.remove('hidden');
+      supplierBadge.classList.add('nav-badge--warning');
+    }
+  }
+
+  /**
+   * تحديث العنصر النشط في القائمة الجانبية
+   * @param {string} page - معرّف الصفحة الحالية
+   */
+  function SIDEBAR_setActive(page) {
+    // إزالة الحالة النشطة من جميع العناصر
+    document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+    // تحديد المعرّف حسب الصفحة
+    const navMap = {
+      'dashboard':        'nav-dashboard',
+      'suppliers':        'nav-suppliers',
+      'supplier-form':    'nav-supplier-form',
+      'supplier-details': 'nav-suppliers',  // تفاصيل = عنصر الموردين
+      'alerts':           'nav-alerts',
+      'reports':          'nav-reports',
+      'settings':         'nav-settings',
+    };
+
+    const targetId = navMap[page];
+    if (targetId) {
+      const el = document.getElementById(targetId);
+      if (el) el.classList.add('active');
+    }
+  }
+
+  // ── دعم لوحة المفاتيح (Keyboard Navigation) ──────────
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.click();
+      }
+    });
+  });
+</script>

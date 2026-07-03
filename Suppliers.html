@@ -1,0 +1,742 @@
+<style>
+/* ═══════════════════════════════════════════
+   أنماط صفحة الموردين
+   ═══════════════════════════════════════════ */
+
+/* شريط الأدوات */
+.suppliers-toolbar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.suppliers-toolbar .search-bar { flex: 1; min-width: 220px; max-width: 380px; }
+
+/* لوحة الفلاتر المتقدمة */
+.filters-panel {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: none;
+  animation: fadeSlideIn 0.25s ease;
+}
+.filters-panel.open { display: block; }
+.filters-panel-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;
+}
+.filters-panel-actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+
+/* إحصاء سريع تحت شريط الأدوات */
+.quick-stats {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.qstat {
+  font-size: 11px; font-weight: 600; padding: 4px 12px;
+  border-radius: 99px; cursor: pointer; transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+.qstat:hover { border-color: var(--border-active); }
+.qstat.active { border-color: currentColor; }
+.qstat-count { font-weight: 800; font-size: 13px; margin-left: 4px; }
+
+/* جدول الموردين */
+.suppliers-table-card { }
+
+/* خلية اسم المورد */
+.supplier-name-cell { display: flex; align-items: center; gap: 10px; }
+.supplier-avatar {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+}
+.supplier-name-wrap {}
+.supplier-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.supplier-id   { font-size: 10px; color: var(--text-muted); }
+
+/* خلية الوثائق */
+.doc-status-cell { display: flex; flex-direction: column; gap: 3px; }
+.doc-row { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+.doc-row .material-icons-round { font-size: 12px !important; }
+
+/* أزرار الإجراءات */
+.action-btns { display: flex; gap: 4px; }
+
+/* Skeleton للجدول */
+.table-skeleton-row td { padding: 12px 14px; }
+
+/* تحديد الكل */
+.select-all-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+
+/* شريط التحديد الجماعي */
+.bulk-bar {
+  display: none; align-items: center; gap: 12px;
+  padding: 10px 16px; background: rgba(30,64,175,0.15);
+  border: 1px solid rgba(59,130,246,0.3); border-radius: var(--border-radius);
+  margin-bottom: 12px; animation: fadeSlideIn 0.2s ease;
+}
+.bulk-bar.active { display: flex; }
+.bulk-count { font-size: 13px; font-weight: 700; color: var(--primary-light); }
+
+@media (max-width: 768px) {
+  .suppliers-toolbar { gap: 8px; }
+  .filters-panel-grid { grid-template-columns: 1fr 1fr; }
+  .quick-stats { gap: 6px; }
+}
+</style>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- رأس الصفحة                               -->
+<!-- ══════════════════════════════════════════ -->
+<div class="dash-page-header">
+  <h2 style="font-size:var(--font-size-xl);font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px">
+    <span class="material-icons-round" style="color:var(--primary-light);font-size:26px!important">groups</span>
+    الموردون
+    <span class="badge badge-blue" id="suppliers-total-badge">—</span>
+  </h2>
+  <button class="btn btn-primary" onclick="APP.navigateTo('supplier-form',{mode:'add'})">
+    <span class="material-icons-round">add</span>
+    إضافة مورد جديد
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- شريط الأدوات                             -->
+<!-- ══════════════════════════════════════════ -->
+<div class="suppliers-toolbar">
+
+  <!-- البحث -->
+  <div class="search-bar" id="suppliers-search-bar">
+    <span class="material-icons-round search-icon">search</span>
+    <input
+      type="text"
+      id="suppliers-search-input"
+      class="form-control"
+      placeholder="اسم المورد، رقم السجل، IBAN..."
+      autocomplete="off"
+      oninput="SUPPLIERS.onSearch(this.value)"
+    >
+    <button class="search-clear" onclick="SUPPLIERS.clearSearch()" aria-label="مسح">
+      <span class="material-icons-round" style="font-size:16px!important">close</span>
+    </button>
+  </div>
+
+  <!-- الفلاتر السريعة -->
+  <select id="filter-region" class="form-control form-select" style="width:auto" onchange="SUPPLIERS.applyFilters()">
+    <option value="الكل">كل المناطق</option>
+  </select>
+
+  <select id="filter-doc-expiry" class="form-control form-select" style="width:auto" onchange="SUPPLIERS.applyFilters()">
+    <option value="الكل">كل الوثائق</option>
+    <option value="منتهية">منتهية الصلاحية</option>
+    <option value="خلال 7 أيام">تنتهي خلال 7 أيام</option>
+    <option value="خلال 15 يوم">تنتهي خلال 15 يوم</option>
+    <option value="خلال 30 يوم">تنتهي خلال 30 يوم</option>
+    <option value="سارية">سارية الصلاحية</option>
+  </select>
+
+  <!-- زر الفلاتر المتقدمة -->
+  <button class="btn btn-ghost btn-sm" id="toggle-filters-btn" onclick="SUPPLIERS.toggleFilters()">
+    <span class="material-icons-round">tune</span>
+    فلاتر متقدمة
+    <span class="badge badge-blue" id="active-filters-count" style="display:none">0</span>
+  </button>
+
+  <!-- تصدير -->
+  <button class="btn btn-ghost btn-sm" onclick="SUPPLIERS.exportData()" title="تصدير إلى Excel">
+    <span class="material-icons-round">download</span>
+    تصدير
+  </button>
+
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- لوحة الفلاتر المتقدمة                   -->
+<!-- ══════════════════════════════════════════ -->
+<div class="filters-panel" id="filters-panel">
+  <div class="filters-panel-grid">
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="adv-filter-specialty-cat">
+        <span class="material-icons-round">category</span> فئة التخصص
+      </label>
+      <select id="adv-filter-specialty-cat" class="form-control form-select" onchange="SUPPLIERS.applyFilters()">
+        <option value="الكل">الكل</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="adv-filter-specialty-type">
+        <span class="material-icons-round">build</span> نوع التخصص
+      </label>
+      <select id="adv-filter-specialty-type" class="form-control form-select" onchange="SUPPLIERS.applyFilters()">
+        <option value="الكل">الكل</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="adv-filter-status">
+        <span class="material-icons-round">info</span> حالة المورد
+      </label>
+      <select id="adv-filter-status" class="form-control form-select" onchange="SUPPLIERS.applyFilters()">
+        <option value="الكل">الكل</option>
+        <option value="نشط">نشط</option>
+        <option value="موقوف">موقوف</option>
+        <option value="تحت المراجعة">تحت المراجعة</option>
+        <option value="مستندات منتهية">مستندات منتهية</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="adv-filter-vat">
+        <span class="material-icons-round">receipt</span> ضريبة القيمة المضافة
+      </label>
+      <select id="adv-filter-vat" class="form-control form-select" onchange="SUPPLIERS.applyFilters()">
+        <option value="الكل">الكل</option>
+        <option value="نعم">مسجّل في VAT</option>
+        <option value="لا">غير مسجّل</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="adv-sort-by">
+        <span class="material-icons-round">sort</span> ترتيب حسب
+      </label>
+      <select id="adv-sort-by" class="form-control form-select" onchange="SUPPLIERS.applyFilters()">
+        <option value="serial">رقم التسلسل</option>
+        <option value="supplierName">اسم المورد</option>
+        <option value="region">المنطقة</option>
+        <option value="commercialRegDaysLeft">أيام انتهاء السجل</option>
+        <option value="taxCardDaysLeft">أيام انتهاء البطاقة</option>
+        <option value="addedDate">تاريخ الإضافة</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label" for="adv-sort-order">
+        <span class="material-icons-round">swap_vert</span> اتجاه الترتيب
+      </label>
+      <select id="adv-sort-order" class="form-control form-select" onchange="SUPPLIERS.applyFilters()">
+        <option value="asc">تصاعدي</option>
+        <option value="desc">تنازلي</option>
+      </select>
+    </div>
+
+  </div>
+  <div class="filters-panel-actions">
+    <button class="btn btn-ghost btn-sm" onclick="SUPPLIERS.resetFilters()">
+      <span class="material-icons-round">clear_all</span> إعادة تعيين
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="SUPPLIERS.toggleFilters()">
+      <span class="material-icons-round">done</span> تطبيق
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- الإحصاء السريع (Quick Stats)             -->
+<!-- ══════════════════════════════════════════ -->
+<div class="quick-stats" id="quick-stats">
+  <div class="qstat active" style="background:rgba(59,130,246,0.1);color:var(--primary-light)" onclick="SUPPLIERS.quickFilter('all')" id="qstat-all">
+    الكل <span class="qstat-count" id="qstat-all-n">—</span>
+  </div>
+  <div class="qstat" style="background:rgba(22,163,74,0.1);color:var(--success)" onclick="SUPPLIERS.quickFilter('active')" id="qstat-active">
+    نشط <span class="qstat-count" id="qstat-active-n">—</span>
+  </div>
+  <div class="qstat" style="background:rgba(220,38,38,0.1);color:var(--danger)" onclick="SUPPLIERS.quickFilter('expiredDocs')" id="qstat-expiredDocs">
+    وثائق منتهية <span class="qstat-count" id="qstat-expiredDocs-n">—</span>
+  </div>
+  <div class="qstat" style="background:rgba(234,88,12,0.1);color:var(--critical)" onclick="SUPPLIERS.quickFilter('expiring7')" id="qstat-expiring7">
+    تنتهي خلال 7 أيام <span class="qstat-count" id="qstat-expiring7-n">—</span>
+  </div>
+  <div class="qstat" style="background:rgba(217,119,6,0.1);color:var(--warning)" onclick="SUPPLIERS.quickFilter('suspended')" id="qstat-suspended">
+    موقوف <span class="qstat-count" id="qstat-suspended-n">—</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- شريط التحديد الجماعي                    -->
+<!-- ══════════════════════════════════════════ -->
+<div class="bulk-bar" id="bulk-bar">
+  <span class="material-icons-round" style="color:var(--primary-light)">check_box</span>
+  <span class="bulk-count" id="bulk-count">0 محدد</span>
+  <div style="margin-right:auto;display:flex;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="SUPPLIERS.bulkExport()">
+      <span class="material-icons-round">download</span> تصدير المحدد
+    </button>
+    <button class="btn btn-danger btn-sm" onclick="SUPPLIERS.bulkDelete()">
+      <span class="material-icons-round">delete</span> حذف المحدد
+    </button>
+  </div>
+  <button class="btn btn-ghost btn-sm" onclick="SUPPLIERS.clearSelection()">
+    <span class="material-icons-round">close</span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- الجدول الرئيسي                           -->
+<!-- ══════════════════════════════════════════ -->
+<div class="card suppliers-table-card">
+  <div class="table-container">
+    <table class="data-table" id="suppliers-table">
+      <thead>
+        <tr>
+          <th style="width:40px">
+            <input type="checkbox" id="select-all-cb" onchange="SUPPLIERS.toggleSelectAll(this.checked)" style="cursor:pointer">
+          </th>
+          <th onclick="SUPPLIERS.sortBy('serial')" data-col="serial">
+            م <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th onclick="SUPPLIERS.sortBy('supplierName')" data-col="supplierName">
+            المورد <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th onclick="SUPPLIERS.sortBy('specialtyCategory')" data-col="specialtyCategory">
+            التخصص <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th onclick="SUPPLIERS.sortBy('region')" data-col="region">
+            المنطقة <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th>الهاتف</th>
+          <th onclick="SUPPLIERS.sortBy('commercialRegDaysLeft')" data-col="commercialRegDaysLeft">
+            السجل التجاري <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th onclick="SUPPLIERS.sortBy('taxCardDaysLeft')" data-col="taxCardDaysLeft">
+            البطاقة الضريبية <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th onclick="SUPPLIERS.sortBy('status')" data-col="status">
+            الحالة <span class="material-icons-round sort-icon">unfold_more</span>
+          </th>
+          <th style="width:120px;text-align:center">الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="suppliers-tbody">
+        <!-- Skeleton Loading -->
+        <tr class="table-skeleton-row"><td colspan="10"><div class="skeleton" style="height:44px;border-radius:8px"></div></td></tr>
+        <tr class="table-skeleton-row"><td colspan="10"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.7"></div></td></tr>
+        <tr class="table-skeleton-row"><td colspan="10"><div class="skeleton" style="height:44px;border-radius:8px;opacity:0.4"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ترقيم الصفحات -->
+  <div class="pagination" id="suppliers-pagination">
+    <div class="pagination-info" id="pagination-info">جارٍ التحميل...</div>
+    <div class="pagination-controls" id="pagination-controls"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// كائن منطق صفحة الموردين
+// ══════════════════════════════════════════════
+const SUPPLIERS = {
+
+  _page:        1,
+  _pageSize:    15,
+  _sortBy:      'serial',
+  _sortOrder:   'asc',
+  _search:      '',
+  _filters:     {},
+  _selected:    new Set(),
+  _searchTimer: null,
+  _totalRecords: 0,
+
+  /**
+   * تحميل الموردين من الخادم بالفلاتر الحالية
+   * @param {boolean} [resetPage] - إعادة الصفحة إلى 1
+   */
+  load(resetPage) {
+    if (resetPage) this._page = 1;
+
+    const params = {
+      action:   'getSuppliers',
+      page:     this._page,
+      pageSize: this._pageSize,
+      sortBy:   this._sortBy,
+      sortOrder: this._sortOrder,
+      search:   this._search,
+      ...this._filters,
+    };
+
+    APP.showTableLoading('suppliers-tbody', 10);
+
+    google.script.run
+      .withSuccessHandler((r) => {
+        if (r && r.success) {
+          this._totalRecords = r.pagination.totalRecords;
+          this._renderTable(r.suppliers, r.pagination);
+          this._renderQuickStats(r.totals);
+          document.getElementById('suppliers-total-badge').textContent = r.pagination.totalRecords;
+        } else {
+          APP.showToast('خطأ', 'فشل تحميل الموردين', 'error');
+        }
+      })
+      .withFailureHandler(() => APP.showToast('خطأ', 'تعذّر الاتصال بالخادم', 'error'))
+      .handleRequest(params);
+  },
+
+  // ── رسم الجدول ───────────────────────────────────────
+  _renderTable(suppliers, pagination) {
+    const tbody = document.getElementById('suppliers-tbody');
+    if (!tbody) return;
+
+    if (!suppliers || suppliers.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10">
+        <div class="empty-state">
+          <span class="material-icons-round">search_off</span>
+          <p>لا توجد نتائج مطابقة للبحث أو الفلاتر المحددة</p>
+          <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="SUPPLIERS.resetFilters()">
+            <span class="material-icons-round">clear_all</span> إعادة تعيين الفلاتر
+          </button>
+        </div></td></tr>`;
+      this._renderPagination(pagination);
+      return;
+    }
+
+    tbody.innerHTML = suppliers.map(s => {
+      const isSelected = this._selected.has(s.supplierId);
+
+      // حالة السجل التجاري
+      const crDays  = s.commercialRegDaysLeft;
+      const crColor = this._daysColor(crDays);
+      const crLabel = s.commercialRegStatusLabel || '—';
+
+      // حالة البطاقة الضريبية
+      const tcDays  = s.taxCardDaysLeft;
+      const tcColor = this._daysColor(tcDays);
+      const tcLabel = s.taxCardStatusLabel || (s.taxCardNo ? '—' : 'لا يوجد');
+
+      // حالة المورد
+      const sc = { color: s.statusColor || '#6B7280', bg: s.statusBg || 'rgba(107,114,128,0.1)' };
+
+      // تلوين الصف
+      const rowClass = s.hasExpiredDocs ? 'row-expired' : s.hasCriticalDocs ? 'row-critical' : '';
+
+      return `
+        <tr class="${rowClass}" data-id="${s.supplierId}">
+          <td>
+            <input type="checkbox" class="row-cb" data-id="${s.supplierId}"
+              ${isSelected ? 'checked' : ''}
+              onchange="SUPPLIERS.toggleRow('${s.supplierId}', this.checked)"
+              style="cursor:pointer">
+          </td>
+          <td style="color:var(--text-muted);font-size:12px">${s.serial || '—'}</td>
+          <td>
+            <div class="supplier-name-cell">
+              <div class="supplier-avatar">${(s.supplierName||'؟').charAt(0)}</div>
+              <div class="supplier-name-wrap">
+                <div class="supplier-name">${s.supplierName || '—'}</div>
+                <div class="supplier-id">${s.supplierId || ''}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="font-size:12px;color:var(--text-primary)">${s.specialtyCategory || '—'}</div>
+            <div style="font-size:10px;color:var(--text-muted)">${s.specialtyType || ''}</div>
+          </td>
+          <td><span style="font-size:12px">${s.region || '—'}</span></td>
+          <td style="font-size:12px;direction:ltr;text-align:right">${s.phone || '—'}</td>
+          <td>
+            <div class="doc-status-cell">
+              <div class="doc-row">
+                <span class="material-icons-round" style="color:${crColor}">circle</span>
+                <span style="font-size:10px;color:var(--text-muted)">${s.commercialRegExpiryFmt || '—'}</span>
+              </div>
+              <span class="days-badge" style="background:${crColor}22;color:${crColor}">${crLabel}</span>
+            </div>
+          </td>
+          <td>
+            <div class="doc-status-cell">
+              <div class="doc-row">
+                <span class="material-icons-round" style="color:${tcColor}">circle</span>
+                <span style="font-size:10px;color:var(--text-muted)">${s.taxCardExpiryFmt || (s.taxCardNo ? '—' : '')}</span>
+              </div>
+              <span class="days-badge" style="background:${tcColor}22;color:${tcColor}">${tcLabel}</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge" style="background:${sc.bg};color:${sc.color}">
+              ${s.statusIcon || ''} ${s.status || '—'}
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon" onclick="APP.navigateTo('supplier-details',{supplierId:'${s.supplierId}'})" title="عرض التفاصيل">
+                <span class="material-icons-round" style="color:var(--primary-light)">visibility</span>
+              </button>
+              <button class="btn-icon" onclick="APP.navigateTo('supplier-form',{mode:'edit',supplierId:'${s.supplierId}'})" title="تعديل">
+                <span class="material-icons-round" style="color:var(--warning)">edit</span>
+              </button>
+              <button class="btn-icon" onclick="APP.openRenewModal('${s.supplierId}','commercialReg','${s.supplierName.replace(/'/g,"\\'")}',)" title="تجديد وثيقة">
+                <span class="material-icons-round" style="color:var(--success)">autorenew</span>
+              </button>
+              <button class="btn-icon" onclick="APP.openDeleteModal('${s.supplierId}','${s.supplierName.replace(/'/g,"\\'")}',)" title="حذف">
+                <span class="material-icons-round" style="color:var(--danger)">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    this._renderPagination(pagination);
+  },
+
+  // ── ترقيم الصفحات ─────────────────────────────────────
+  _renderPagination(p) {
+    const info  = document.getElementById('pagination-info');
+    const ctrls = document.getElementById('pagination-controls');
+    if (!p || !info || !ctrls) return;
+
+    info.textContent = `عرض ${p.from}–${p.to} من ${p.totalRecords} مورد`;
+
+    const pages   = p.totalPages;
+    const current = p.currentPage;
+    let   btns    = '';
+
+    // زر السابق
+    btns += `<button class="page-btn" ${current <= 1 ? 'disabled' : ''} onclick="SUPPLIERS.goToPage(${current-1})">
+      <span class="material-icons-round" style="font-size:16px!important">chevron_right</span>
+    </button>`;
+
+    // أرقام الصفحات (ذكية)
+    const range = this._pageRange(current, pages);
+    range.forEach(n => {
+      if (n === '...') {
+        btns += `<span style="padding:0 4px;color:var(--text-muted)">...</span>`;
+      } else {
+        btns += `<button class="page-btn ${n === current ? 'active' : ''}" onclick="SUPPLIERS.goToPage(${n})">${n}</button>`;
+      }
+    });
+
+    // زر التالي
+    btns += `<button class="page-btn" ${current >= pages ? 'disabled' : ''} onclick="SUPPLIERS.goToPage(${current+1})">
+      <span class="material-icons-round" style="font-size:16px!important">chevron_left</span>
+    </button>`;
+
+    ctrls.innerHTML = btns;
+  },
+
+  _pageRange(current, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const pages = [1];
+    if (current > 3) pages.push('...');
+    for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) pages.push(i);
+    if (current < total - 2) pages.push('...');
+    pages.push(total);
+    return pages;
+  },
+
+  // ── الإحصاء السريع ───────────────────────────────────
+  _renderQuickStats(totals) {
+    if (!totals) return;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('qstat-all-n',         totals.total       || 0);
+    set('qstat-active-n',      totals.active       || 0);
+    set('qstat-expiredDocs-n', totals.expiredDocs  || 0);
+    set('qstat-expiring7-n',   totals.criticalDocs || 0);
+    set('qstat-suspended-n',   totals.suspended    || 0);
+  },
+
+  // ── البحث ────────────────────────────────────────────
+  onSearch(value) {
+    clearTimeout(this._searchTimer);
+    const wrap = document.getElementById('suppliers-search-bar');
+    if (wrap) wrap.classList.toggle('has-value', value.length > 0);
+    this._search = value;
+    this._searchTimer = setTimeout(() => this.load(true), 450);
+  },
+
+  clearSearch() {
+    const input = document.getElementById('suppliers-search-input');
+    if (input) input.value = '';
+    this._search = '';
+    const wrap = document.getElementById('suppliers-search-bar');
+    if (wrap) wrap.classList.remove('has-value');
+    this.load(true);
+  },
+
+  // ── الفلاتر ──────────────────────────────────────────
+  applyFilters() {
+    this._filters = {
+      region:           document.getElementById('filter-region')?.value         || 'الكل',
+      docExpiry:        document.getElementById('filter-doc-expiry')?.value     || 'الكل',
+      specialtyCategory:document.getElementById('adv-filter-specialty-cat')?.value || 'الكل',
+      specialtyType:    document.getElementById('adv-filter-specialty-type')?.value || 'الكل',
+      status:           document.getElementById('adv-filter-status')?.value     || 'الكل',
+      vatRegistered:    document.getElementById('adv-filter-vat')?.value        || 'الكل',
+    };
+    this._sortBy    = document.getElementById('adv-sort-by')?.value    || 'serial';
+    this._sortOrder = document.getElementById('adv-sort-order')?.value || 'asc';
+
+    // عدد الفلاتر النشطة
+    const active = Object.values(this._filters).filter(v => v !== 'الكل').length;
+    const badge  = document.getElementById('active-filters-count');
+    if (badge) { badge.textContent = active; badge.style.display = active > 0 ? 'inline-flex' : 'none'; }
+
+    this.load(true);
+  },
+
+  resetFilters() {
+    ['filter-region','filter-doc-expiry','adv-filter-specialty-cat',
+     'adv-filter-specialty-type','adv-filter-status','adv-filter-vat'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = el.options[0]?.value || 'الكل';
+    });
+    document.getElementById('adv-sort-by').value    = 'serial';
+    document.getElementById('adv-sort-order').value = 'asc';
+    this._filters   = {};
+    this._sortBy    = 'serial';
+    this._sortOrder = 'asc';
+    const badge = document.getElementById('active-filters-count');
+    if (badge) badge.style.display = 'none';
+    this.load(true);
+  },
+
+  toggleFilters() {
+    const panel = document.getElementById('filters-panel');
+    const btn   = document.getElementById('toggle-filters-btn');
+    if (!panel) return;
+    panel.classList.toggle('open');
+    const isOpen = panel.classList.contains('open');
+    btn.querySelector('.material-icons-round').textContent = isOpen ? 'expand_less' : 'tune';
+  },
+
+  // ── فلتر سريع من Quick Stats ─────────────────────────
+  quickFilter(type) {
+    document.querySelectorAll('.qstat').forEach(el => el.classList.remove('active'));
+    document.getElementById(`qstat-${type}`)?.classList.add('active');
+
+    const statusEl = document.getElementById('adv-filter-status');
+    const docEl    = document.getElementById('filter-doc-expiry');
+
+    // إعادة تعيين أولاً
+    if (statusEl) statusEl.value = 'الكل';
+    if (docEl)    docEl.value    = 'الكل';
+
+    switch (type) {
+      case 'active':      if (statusEl) statusEl.value = 'نشط'; break;
+      case 'suspended':   if (statusEl) statusEl.value = 'موقوف'; break;
+      case 'expiredDocs': if (docEl)    docEl.value    = 'منتهية'; break;
+      case 'expiring7':   if (docEl)    docEl.value    = 'خلال 7 أيام'; break;
+    }
+    this.applyFilters();
+  },
+
+  // ── ترتيب ────────────────────────────────────────────
+  sortBy(col) {
+    if (this._sortBy === col) {
+      this._sortOrder = this._sortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this._sortBy    = col;
+      this._sortOrder = 'asc';
+    }
+    // تحديث أيقونات الترتيب
+    document.querySelectorAll('[data-col]').forEach(th => {
+      th.classList.remove('sorted');
+      th.querySelector('.sort-icon').textContent = 'unfold_more';
+    });
+    const sorted = document.querySelector(`[data-col="${col}"]`);
+    if (sorted) {
+      sorted.classList.add('sorted');
+      sorted.querySelector('.sort-icon').textContent =
+        this._sortOrder === 'asc' ? 'keyboard_arrow_up' : 'keyboard_arrow_down';
+    }
+    this.load(false);
+  },
+
+  goToPage(n) { this._page = n; this.load(false); },
+
+  // ── تحديد الصفوف ─────────────────────────────────────
+  toggleRow(id, checked) {
+    checked ? this._selected.add(id) : this._selected.delete(id);
+    this._updateBulkBar();
+  },
+
+  toggleSelectAll(checked) {
+    document.querySelectorAll('.row-cb').forEach(cb => {
+      const id = cb.dataset.id;
+      cb.checked = checked;
+      checked ? this._selected.add(id) : this._selected.delete(id);
+    });
+    this._updateBulkBar();
+  },
+
+  clearSelection() {
+    this._selected.clear();
+    document.querySelectorAll('.row-cb').forEach(cb => cb.checked = false);
+    const allCb = document.getElementById('select-all-cb');
+    if (allCb) allCb.checked = false;
+    this._updateBulkBar();
+  },
+
+  _updateBulkBar() {
+    const bar   = document.getElementById('bulk-bar');
+    const count = document.getElementById('bulk-count');
+    if (!bar) return;
+    bar.classList.toggle('active', this._selected.size > 0);
+    if (count) count.textContent = `${this._selected.size} محدد`;
+  },
+
+  // ── تصدير ────────────────────────────────────────────
+  exportData() {
+    APP.showToast('جارٍ التصدير', 'يتم تجهيز ملف Excel...', 'info');
+    google.script.run
+      .withSuccessHandler((r) => {
+        if (r && r.success) {
+          APP.showToast('تم التصدير', 'تم إنشاء الملف بنجاح', 'success');
+          window.open(r.url, '_blank');
+        } else {
+          APP.showToast('خطأ', r?.message || 'فشل التصدير', 'error');
+        }
+      })
+      .withFailureHandler(() => APP.showToast('خطأ', 'تعذّر التصدير', 'error'))
+      .handleRequest({ action: 'exportSuppliers', filters: this._filters, search: this._search });
+  },
+
+  bulkExport() {
+    APP.showToast('جارٍ التصدير', 'يتم تصدير العناصر المحددة...', 'info');
+  },
+
+  bulkDelete() {
+    if (this._selected.size === 0) return;
+    if (!confirm(`هل تريد حذف ${this._selected.size} مورد؟ هذا الإجراء لا يمكن التراجع عنه.`)) return;
+    APP.showToast('قريباً', 'الحذف الجماعي قيد التطوير', 'warning');
+  },
+
+  // ── تهيئة الفلاتر من Config ──────────────────────────
+  initFilterOptions(config) {
+    // المناطق
+    const regionSel = document.getElementById('filter-region');
+    if (regionSel && config.regions) {
+      config.regions.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r; opt.textContent = r;
+        regionSel.appendChild(opt);
+      });
+    }
+    // فئات التخصص
+    const catSel = document.getElementById('adv-filter-specialty-cat');
+    if (catSel && config.specialtyCategories) {
+      config.specialtyCategories.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        catSel.appendChild(opt);
+      });
+    }
+  },
+
+  // ── ألوان الأيام ──────────────────────────────────────
+  _daysColor(days) {
+    if (days === null || days === undefined) return 'var(--text-muted)';
+    if (days < 0)    return 'var(--danger)';
+    if (days <= 7)   return 'var(--critical)';
+    if (days <= 15)  return 'var(--warning)';
+    if (days <= 30)  return '#CA8A04';
+    return 'var(--success)';
+  },
+
+};
+</script>
