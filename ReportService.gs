@@ -828,13 +828,116 @@ const ReportService = {
   },
 
   /**
+   * تصدير بيانات التقرير كـ PDF
+   * تُنشئ Spreadsheet مؤقت، تحوّله إلى PDF، ثم تحذف الـ Spreadsheet
+   * @param {Object} exportOptions - نفس خيارات generateReport + format
+   * @returns {Object} { success, url, fileId, fileName }
+   */
+  exportToPdf(exportOptions) {
+    let tempSsId = null;
+    try {
+      // ── 1. توليد بيانات التقرير ───────────────────────────
+      const reportResult = this.generateReport(exportOptions);
+      if (!reportResult.success) return reportResult;
+
+      // ── 2. إنشاء Spreadsheet مؤقت لاستخراج الـ PDF منه ───
+      const timestamp = Utilities.formatDate(new Date(), 'Asia/Muscat', 'yyyyMMdd_HHmm');
+      const tempName  = `TEMP_PDF_${reportResult.reportTitle}_${timestamp}`;
+      const tempSS    = SpreadsheetApp.create(tempName);
+      tempSsId        = tempSS.getId();
+      const sheet     = tempSS.getActiveSheet();
+      sheet.setName(reportResult.reportTitle.substring(0, 50));
+
+      // ── 3. كتابة البيانات بنفس تنسيق exportToSheet ───────
+      this._formatExportSheet(sheet, reportResult);
+      SpreadsheetApp.flush();
+
+      // ── 4. تحويل إلى PDF ──────────────────────────────────
+      const blob    = DriveApp.getFileById(tempSsId).getAs('application/pdf');
+      const pdfName = `${reportResult.reportTitle}_${timestamp}.pdf`;
+      blob.setName(pdfName);
+
+      // ── 5. حفظ ملف الـ PDF في مجلد التقارير ─────────────
+      const folderName = 'تقارير نظام إدارة الموردين';
+      let folder;
+      const folders = DriveApp.getFoldersByName(folderName);
+      if (folders.hasNext()) {
+        folder = folders.next();
+      } else {
+        folder = DriveApp.createFolder(folderName);
+      }
+      const pdfFile = folder.createFile(blob);
+      const pdfUrl  = pdfFile.getUrl();
+
+      Logger.log('✅ تم التصدير PDF: ' + pdfName + ' | ID: ' + pdfFile.getId());
+
+      return {
+        success:  true,
+        url:      pdfUrl,
+        fileId:   pdfFile.getId(),
+        fileName: pdfName,
+        message:  'تم تصدير التقرير كـ PDF بنجاح. انقر على الرابط لفتح الملف.',
+      };
+
+    } catch (error) {
+      Logger.log('❌ ReportService.exportToPdf: ' + error.message);
+      return { success: false, message: 'فشل تصدير التقرير كـ PDF: ' + error.message };
+    } finally {
+      // ── 6. حذف الـ Spreadsheet المؤقت دائماً ─────────────
+      if (tempSsId) {
+        try {
+          DriveApp.getFileById(tempSsId).setTrashed(true);
+          Logger.log('🗑 تم حذف Spreadsheet المؤقت: ' + tempSsId);
+        } catch (e) {
+          Logger.log('⚠️ فشل حذف Spreadsheet المؤقت: ' + e.message);
+        }
+      }
+    }
+  },
+
+  /**
+   * تجهيز بيانات المعاينة للعرض في الـ Frontend
+   * تُرجع أول 10 صفوف فقط بصيغة arrays مسطّحة تتوقعها _renderPreview
+   * @param {Object} options - نفس خيارات generateReport
+   * @returns {Object} { success, headers[], rows[][], total }
+   */
+  getPreviewData(options) {
+    try {
+      const result = this.generateReport(options);
+      if (!result.success) return result;
+
+      const LIMIT   = 10;
+      const headers = result.columns.map(col => col.label);
+      const rows    = result.rows.slice(0, LIMIT).map(row =>
+        result.columns.map(col => {
+          const val = row[col.key];
+          if (val === null || val === undefined) return '—';
+          return String(val);
+        })
+      );
+
+      Logger.log('✅ getPreviewData: ' + rows.length + ' صف من ' + result.rows.length);
+
+      return {
+        success: true,
+        headers,
+        rows,
+        total: result.rows.length,
+      };
+    } catch (error) {
+      Logger.log('❌ ReportService.getPreviewData: ' + error.message);
+      return { success: false, message: 'فشل تجهيز المعاينة: ' + error.message };
+    }
+  },
+
+  /**
    * الحصول على اسم المستخدم الحالي
    * @returns {string}
    * @private
    */
   _getCurrentUserName() {
     try {
-      const user = Session.getActiveUser();
+      const user  = Session.getActiveUser();
       const email = user.getEmail() || '';
       return email ? email.split('@')[0] : 'النظام';
     } catch (e) {

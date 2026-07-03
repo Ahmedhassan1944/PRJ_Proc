@@ -583,13 +583,17 @@ const REPORTS = {
     const reportType = type || this._selected;
     if (!reportType) { APP.showToast('تنبيه', 'يرجى اختيار نوع التقرير أولاً', 'warning'); return; }
 
-    APP.showGlobalLoader(`جارٍ إنشاء تقرير ${format === 'excel' ? 'Excel' : 'PDF'}...`);
+    APP.showGlobalLoader(
+      format === 'excel' ? 'جارٍ إنشاء ملف Excel...' :
+      format === 'pdf'   ? 'جارٍ تصدير التقرير كـ PDF...' :
+                           'جارٍ تجهيز المعاينة...'
+    );
 
     google.script.run
       .withSuccessHandler((r) => {
         APP.hideGlobalLoader();
         if (r && r.success) {
-          APP.showToast('تم الإنشاء', `تم إنشاء ${r.filename || 'التقرير'} بنجاح`, 'success');
+          APP.showToast('تم الإنشاء', `تم إنشاء ${r.fileName || 'التقرير'} بنجاح`, 'success');
           window.open(r.url, '_blank');
         } else {
           APP.showToast('خطأ', r?.message || 'فشل إنشاء التقرير', 'error');

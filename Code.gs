@@ -320,13 +320,38 @@ function dismissAlert(alertId) {
 // ============================================================
 
 /**
- * إنشاء تقرير موردين مخصص
- * @param {Object} reportOptions - خيارات التقرير (النوع، الفلاتر، إلخ)
- * @returns {Object} - بيانات التقرير
+ * إنشاء تقرير موردين مخصص أو تصديره
+ * يوجّه الطلب إلى الدالة الصحيحة في ReportService حسب قيمة format:
+ *   - 'excel'   → ReportService.exportToSheet   (يُرجع url للملف)
+ *   - 'pdf'     → ReportService.exportToPdf     (يُرجع url لملف PDF)
+ *   - 'preview' → ReportService.getPreviewData  (يُرجع headers + rows + total)
+ *   - غير ذلك  → ReportService.generateReport  (البيانات الخام)
+ * @param {Object} reportOptions - خيارات التقرير (النوع، الفورمات، الفلاتر)
+ * @returns {Object} - بيانات التقرير أو تفاصيل الملف المُصدَّر
  */
 function generateReport(reportOptions) {
   try {
-    return ReportService.generateReport(reportOptions);
+    const opts = reportOptions || {};
+
+    // ── رفع sortBy من filters إلى المستوى الأعلى ───────────
+    if (opts.filters && opts.filters.sortBy) {
+      opts.sortBy    = opts.filters.sortBy;
+      opts.sortOrder = 'asc';
+      delete opts.filters.sortBy; // إزالة من filters لتفادي تأثيرها على _applyFilters
+    }
+
+    // ── توجيه حسب format ────────────────────────────────────
+    switch (opts.format) {
+      case 'excel':
+        return ReportService.exportToSheet(opts);
+      case 'pdf':
+        return ReportService.exportToPdf(opts);
+      case 'preview':
+        return ReportService.getPreviewData(opts);
+      default:
+        return ReportService.generateReport(opts);
+    }
+
   } catch (error) {
     Logger.log('❌ خطأ في generateReport: ' + error.message);
     return createErrorResponse('فشل إنشاء التقرير: ' + error.message);
